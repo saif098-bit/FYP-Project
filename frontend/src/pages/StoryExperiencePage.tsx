@@ -146,6 +146,9 @@ export default function StoryExperiencePage() {
   return (
     <div className="page">
       {back}
+      {state.data.warnings.some(warning => warning.startsWith('Visual review:')) && (
+        <Alert kind="info">Preview available. Some illustrations still need a visual check before sharing with learners.</Alert>
+      )}
       <header className="page-head">
         <div>
           <div className="story-badges">

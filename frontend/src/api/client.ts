@@ -15,14 +15,16 @@ export class ApiError extends Error {
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
   body?: unknown
+  signal?: AbortSignal
 }
 
 /** Single place for all HTTP calls: cookies, CSRF header, and error normalisation. */
-export async function request<T>(path: string, { method = 'GET', body }: RequestOptions = {}): Promise<T> {
+export async function request<T>(path: string, { method = 'GET', body, signal }: RequestOptions = {}): Promise<T> {
   let res: Response
   try {
     res = await fetch(`${API_BASE_URL}${path}`, {
       method,
+      signal,
       credentials: 'include',
       headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'StorySpark' },
       body: body === undefined ? undefined : JSON.stringify(body),

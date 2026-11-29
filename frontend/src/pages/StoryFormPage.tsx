@@ -1,6 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ApiError } from '../api/client'
+import { ApiError, request } from '../api/client'
 import { storiesApi } from '../api/stories'
 import { TopicExplorer } from '../components/TopicExplorer'
 import { Alert } from '../components/Alert'
@@ -25,9 +25,10 @@ const starters = [
   { title: 'The Thirsty Seedling', topic: 'Discover when a plant needs water', image: watering },
   { title: 'A Garden for Everyone', topic: 'Practice sharing a space with friends', image: garden },
 ]
-const directions = [
-  ['Story approach', ['Solve a mystery', 'Try an experiment', 'Help a friend']],
-  ['Setting', ['A school garden', 'A busy classroom', 'A neighbourhood park']],
+type DirectionOptions = { approaches: string[]; settings: string[] }
+const directionGroups = [
+  ['Story approach', 'approaches'],
+  ['Setting', 'settings'],
 ] as const
 
 const EMPTY: StoryFormValues = { title: '', topic: '', ageGroup: '', objectives: [''], notes: '' }
@@ -81,6 +82,77 @@ export default function StoryFormPage() {
       cancelled = true
     }
   }, [storyId, errorMessage, reloadKey])
+
+  const directionCache = useRef(new Map<string, DirectionOptions>())
+  const [directionState, setDirectionState] = useState<{
+    key: string; options: DirectionOptions; starter?: boolean
+  } | null>(null)
+  const [selections, setSelections] = useState<Partial<Record<string, string>>>({})
+  const directionKey = JSON.stringify({
+    title: values.title.trim(), topic: values.topic.trim(), age_group: values.ageGroup,
+    objectives: values.objectives.map(value => value.trim()).filter(Boolean),
+  })
+  const currentDirection = directionState?.key === directionKey ? directionState : null
+
+  useEffect(() => {
+    if (step !== 2) return
+    const cached = directionCache.current.get(directionKey)
+    if (cached) { setDirectionState({ key: directionKey, options: cached }); return }
+    const controller = new AbortController()
+    const brief = JSON.parse(directionKey)
+    const deadline = Date.now() + 5000
+    let timer: number | undefined
+    const showStarters = () => setDirectionState({
+      key: directionKey, starter: true, options: {
+        approaches: [
+          'Let the main character learn through a discovery',
+          'Give the main character a choice with visible consequences',
+          'Have two characters solve the central problem together',
+        ],
+        settings: [
+          'Use the setting implied by the story brief',
+          'Set the story close to the main character’s home',
+          'Let the story begin somewhere familiar and move to the place where the lesson unfolds',
+        ],
+      },
+    })
+    async function load() {
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        try {
+          const options = await request<DirectionOptions>('/story-directions', {
+            method: 'POST', body: brief, signal: controller.signal,
+          })
+          if (!controller.signal.aborted) {
+            directionCache.current.set(directionKey, options)
+            setDirectionState({ key: directionKey, options })
+          }
+          window.clearTimeout(timer)
+          return
+        } catch (error) {
+          if (controller.signal.aborted) return
+          const retryable = error instanceof ApiError && (
+            error.status === 0 || error.status >= 500 || error.code === 'provider_busy'
+          )
+          const delay = Math.max(250 * (attempt + 1), (error instanceof ApiError ? error.retryAfter ?? 0 : 0) * 1000)
+          if (!retryable || attempt === 2 || Date.now() + delay >= deadline) break
+          await new Promise(resolve => window.setTimeout(resolve, delay))
+          if (controller.signal.aborted) return
+        }
+      }
+      window.clearTimeout(timer)
+      if (!controller.signal.aborted) showStarters()
+    }
+    timer = window.setTimeout(() => {
+      controller.abort()
+      showStarters()
+    }, 5000)
+    const start = window.setTimeout(() => void load(), 0)
+    return () => {
+      controller.abort()
+      window.clearTimeout(timer)
+      window.clearTimeout(start)
+    }
+  }, [step, directionKey])
 
   const update = (patch: Partial<StoryFormValues>) => {
     setValues((v) => ({ ...v, ...patch }))
@@ -190,15 +262,25 @@ export default function StoryFormPage() {
           <ObjectivesInput values={values.objectives} onChange={objectives => update({objectives})} max={LIMITS.objectivesMax} maxLength={LIMITS.objective.max} groupError={errors.objectives} itemErrors={errors.objectiveItems} />
         </>}
         {step === 2 && <>
-          {directions.map(([group,options]) => <fieldset key={group}><legend>{group}</legend><div className="studio-options">{options.map(option => {
-            const line = group + ': ' + option + '.'
-            const selected = values.notes.split('\n').includes(line)
-            return <button type="button" key={option} aria-pressed={selected} onClick={() => {
-              const other = values.notes.split('\n').filter(l => !options.some(o => l === group + ': ' + o + '.'))
-              update({notes:[...other, ...(selected ? [] : [line])].filter(Boolean).join('\n')})
-            }}>{option}</button>
-          })}</div></fieldset>)}
-          <TextAreaField label="Creative direction" hint="Edit the selections above or describe your own characters, setting and key objects." value={values.notes} onChange={e => update({notes:e.target.value})} rows={4} error={errors.notes} counter={{value:values.notes.length,max:LIMITS.notesMax}} />
+          <div aria-live="polite">
+            {!currentDirection && <p>Finding directions for your story…</p>}
+            {currentDirection?.starter && <p>Here are starter directions you can use or edit.</p>}
+          </div>
+          {currentDirection?.options && directionGroups.map(([group, key]) =>
+            <fieldset key={key}>
+              <legend>{group}</legend>
+              <div className="studio-options">{currentDirection.options?.[key].map(option => {
+                const line = group + ': ' + option + '.'
+                const selected = values.notes.split('\n').includes(line)
+                return <button type="button" key={option} aria-pressed={selected} onClick={() => {
+                  const known = currentDirection.options?.[key].map(label => group + ': ' + label + '.') ?? []
+                  const other = values.notes.split('\n').filter(value => value !== selections[key] && !known.includes(value))
+                  setSelections(previous => ({ ...previous, [key]: selected ? undefined : line }))
+                  update({ notes: [...other, ...(selected ? [] : [line])].filter(Boolean).join('\n') })
+                }}>{option}</button>
+              })}</div>
+            </fieldset>)}
+          <TextAreaField label="Creative direction" hint="Choose a suggestion or write your own approach, setting, characters or key objects." value={values.notes} onChange={e => update({notes:e.target.value})} rows={4} error={errors.notes} counter={{value:values.notes.length,max:LIMITS.notesMax}} />
         </>}
         {step === 3 && <dl className="studio-review">{[
           ['Title',values.title], ['Lesson',values.topic], ['Reader age',AGE_GROUPS.find(a=>a.value===values.ageGroup)?.label],

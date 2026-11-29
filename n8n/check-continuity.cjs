@@ -26,6 +26,10 @@ const source = () => ({all: () => [{json: {scene_id: "s2"}}]});
 for (const status of ["accepted_with_problems","accepted_unchecked",undefined,"ok"]) {
   const frame = {json:{scene_id:"s2", _status:status},binary:{image:{data:"fixture"}}};
   const run = () => review(source,{all:()=>[frame]});
-  if (status === "ok") assert.deepEqual(run(),[frame]);
+  if (status === "ok" || status === "accepted_unchecked") assert.deepEqual(run(),[frame]);
   else assert.throws(run,/Visual review blocked rendering/);
 }
+
+const knownMismatch = {json:{scene_id:"s2", _status:"accepted_unchecked", _problems:[{type:"missing"}]},binary:{image:{data:"fixture"}}};
+assert.throws(() => review(source, {all:()=>[knownMismatch]}), /Visual review blocked rendering/);
+assert.throws(() => review(source, {all:()=>[]}), /Scene image check FAILED/);

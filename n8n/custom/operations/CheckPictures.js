@@ -25,7 +25,7 @@ const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const VISION_MODEL = 'qwen/qwen3.8-27b';     // the same vision model as "Build Scene Locator Requests"
 const MAX_REGEN = 2;                          // extra drawings per scene when the check fails (3 drawings in total at most)
 const IMAGE_WIDTH = 512;                      // small pictures = fewer tokens = fewer rate-limit problems
-const MAX_LOOPS = 8;                          // how many pauses are allowed in total; after that the unchecked scenes are accepted
+const MAX_LOOPS = 12;                          // how many pauses are allowed in total; after that the unchecked scenes are accepted
 const CALL_TIMEOUT_MS = 30000;
 const TIME_BUDGET_MS = 48000;                 // n8n stops a Code node after 60 s
 const MIN_WAIT_SECONDS = 15;                  // shortest pause that is sent to the Wait node
@@ -34,7 +34,6 @@ const MIN_WAIT_SECONDS = 15;                  // shortest pause that is sent to 
 const t0 = Date.now();
 const safe = (fn, d) => { try { const v = fn(); return v === undefined ? d : v; } catch (e) { return d; } };
 const clean = (t) => String(t ?? '').replace(/\s+/g, ' ').trim();
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const incoming = $input.all();
 // pictures that come back from the Wait node already carry their status; fresh pictures from "Convert Final Scene to Binary1" do not
@@ -126,7 +125,7 @@ async function checkOne(id, s) {
     'Inspect ONLY the attached image. First locate each distinct body by its head and torso. Count each body once. A lens, reflection, prop, or printed picture is not another body. ' +
     'Match the visible bodies to these IDs: ' + list + '\n' + visualEvidencePrompt(evidence) +
     '\nAlso flag a clearly photographic or 3D-rendered scene when the requested style is flat outlined 2D. ' +
-    'Return JSON with counts (an integer per character ID), extra_figures (integer), mixed_figures (boolean), has_text (boolean), visual_issue (string), decision_evidence_visible (boolean), and note (brief visible evidence).';
+    'Return JSON. Use these exact, case-sensitive keys in counts: ' + JSON.stringify(expected) + '. Include an explicit non-negative integer for every ID. Then include extra_figures (integer), mixed_figures (boolean), has_text (boolean), visual_issue (string), decision_evidence_visible (boolean), and note (brief visible evidence).';
 
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
@@ -141,11 +140,20 @@ async function checkOne(id, s) {
       if (r.statusCode >= 200 && r.statusCode < 300) {
         const c = String(r.body?.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/```json|```/gi, '');
         const a = JSON.parse(c.slice(c.indexOf('{'), c.lastIndexOf('}') + 1));
+        const counts = new Map();
+        for (const [key, value] of Object.entries(a.counts || {})) {
+          const normalized = key.trim().toLowerCase();
+          if (counts.has(normalized)) throw new Error('vision response repeated a character count key');
+          counts.set(normalized, value);
+        }
         const problems = [];
         for (const cid of expected) {
-          const n = Number(a.counts?.[cid]);
-          const count = Number.isFinite(n) ? n : 0;
-          if (count === 0) problems.push({ type: 'missing', id: cid });
+          const raw = counts.get(cid.toLowerCase());
+          const count = typeof raw === 'string' && /^\d+$/.test(raw.trim()) ? Number(raw) : raw;
+          if (!Number.isInteger(count) || count < 0) {
+            throw new Error('vision response did not provide a valid count for ' + (bible[cid]?.name || cid));
+          }
+          if (count === 0) problems.push({ type: 'missing', id: cid, detail: 'Missing character ' + (bible[cid]?.name || cid) });
           else if (count > 1) problems.push({ type: 'repeated', id: cid, count });
         }
         if (Number(a.extra_figures) > 0) problems.push({ type: 'extra', count: Number(a.extra_figures) });
@@ -159,15 +167,17 @@ async function checkOne(id, s) {
       if (r.statusCode === 401 || r.statusCode === 403) throw new Error('CHECK PICTURES: Groq rejected the API key (HTTP ' + r.statusCode + '). Check the selected Groq credential.');
       if (r.statusCode === 404) throw new Error('CHECK PICTURES: Groq says the vision model "' + VISION_MODEL + '" was not found (HTTP 404). Change VISION_MODEL at the top of this node.');
       if (r.statusCode === 429 || r.statusCode >= 500) {
-        // how long does Groq want us to wait?
-        let wait = Number(r.headers?.['retry-after']);
-        if (!Number.isFinite(wait)) {
-          const m = String(r.body?.error?.message || '').match(/try again in\s+([\d.]+)\s*(ms|s|m)?/i);
-          wait = m ? Number(m[1]) * (m[2] === 'ms' ? 0.001 : m[2] === 'm' ? 60 : 1) : 10;
-        }
-        const remaining = TIME_BUDGET_MS - (Date.now() - t0);
-        if (attempt === 0 && wait * 1000 + 10000 < remaining) { await sleep(Math.min(wait, 30) * 1000 + 500); continue; }   // short wait: wait here and try once more
-        return { state: 'wait', seconds: Math.max(MIN_WAIT_SECONDS, Math.ceil(wait) + 3), note: 'waiting for Groq (rate limit)' };
+        const header = String(r.headers?.['retry-after'] ?? '').trim();
+        const numeric = header ? Number(header) : NaN;
+        const date = header && !Number.isFinite(numeric) ? Date.parse(header) : NaN;
+        const text = String(r.body?.error?.message || '').split(/try again in\s+/i)[1] || '';
+        const durations = [...text.matchAll(/^(?:\s*)(?:(\d+(?:\.\d+)?)h)?(?:(\d+(?:\.\d+)?)m(?!s))?(?:(\d+(?:\.\d+)?)s)?(?:(\d+(?:\.\d+)?)ms)?/gi)][0];
+        const duration = durations ? durations.slice(1).reduce((total, part, i) => total + Number(part || 0) * [3600, 60, 1, 0.001][i], 0) : 0;
+        const wait = Number.isFinite(numeric) ? numeric : Number.isFinite(date)
+          ? (date - Date.now()) / 1000 : duration || 60;
+        if (wait > 600) return { state: 'skip', note: 'Visual review quota requires a cooldown longer than 10 minutes' };
+        return { state: 'wait', seconds: Math.max(MIN_WAIT_SECONDS, Math.ceil(wait) + 3),
+          note: r.statusCode === 429 ? 'Waiting for visual-review quota' : 'Waiting for the visual-review service' };
       }
       return { state: 'skip', note: `check not possible (Groq ${r.statusCode})` };
     } catch (e) {

@@ -12,7 +12,7 @@ const scene = {
 };
 const image = { json: scene, binary: { image: { data: Buffer.from("mock image").toString("base64") } } };
 
-async function checkImage(response, incoming = [image], prior = [], runIndex = 0, rounds = [[image]]) {
+async function checkImage(response, incoming = [image], prior = [], runIndex = 0, rounds = [[image]], providerError) {
   const sharp = () => ({ resize: () => ({ jpeg: () => ({ toBuffer: async () => Buffer.from("small image") }) }) });
   const resolve = (name) => ({
     first: () => ({ json: { data: { scenes: [scene], character_bible: [] } } }),
@@ -21,6 +21,7 @@ async function checkImage(response, incoming = [image], prior = [], runIndex = 0
   });
   return check.call({}, resolve, { all: () => incoming }, runIndex, async (request) => {
     assert.match(request.body.messages[0].content[0].text, /Where should Mia put the wrapper\?/);
+    if (providerError) return providerError;
     return { statusCode: 200, body: { choices: [{ message: { content: JSON.stringify({
       counts: { mia: 1 }, ...response,
     }) } }] } };
@@ -36,6 +37,25 @@ async function mission(verified) {
 }
 
 async function main() {
+  const [paused] = await checkImage({}, [image], [], 0, [[image]], {
+    statusCode: 429, body: { error: { message: "Try again in 1m2s" } },
+  });
+  assert.equal(paused.json._status, "pending");
+  assert.equal(paused.json._wait_seconds, 65);
+  assert.equal(paused.binary.image, image.binary.image);
+  const wait = workflow.nodes.find(item => item.name === "Pause for Vision");
+  assert.equal(wait.parameters.amount, '={{ Number($json._wait_seconds) }}');
+  assert.equal(wait.parameters.unit, "seconds");
+
+  const [malformed] = await checkImage({ counts: {} });
+  assert.equal(malformed.json._status, "accepted_unchecked");
+  assert.deepEqual(malformed.json._problems, []);
+  assert.match(malformed.json._check_note, /did not provide a valid count/);
+  const [normalized] = await checkImage({ counts: { Mia: 1 } });
+  assert.equal(normalized.json._status, "ok");
+  const [absent] = await checkImage({ counts: { mia: 0 } });
+  assert.equal(absent.json._status, "retry");
+  assert.equal(absent.json._problems[0].detail, "Missing character mia");
   const [missing] = await checkImage({ visual_issue: "The orange wrapper is missing.", decision_evidence_visible: false });
   assert.equal(missing.json._status, "retry");
   assert.equal(missing.json.decision_evidence_visible, false);

@@ -278,12 +278,48 @@ def post_execution_failure(
         .where(GenerationJob.n8n_execution_id == body.execution_id, GenerationJob.status.in_(JOB_ACTIVE))
         .order_by(GenerationJob.created_at.desc())
         .limit(1)
+        .with_for_update()
     )
     if job is None:
         raise api_error(404, "job_not_found", "No active job belongs to this execution.")
     where = f"Step \"{body.node}\" failed" if body.node else "The workflow stopped"
     detail = f": {body.message}" if body.message else "."
-    fail_job(db, job, stage=job.current_stage, code="n8n_execution_failed", message=where + detail, retryable=True)
+    if body.message == "image_provider_moderation" and job.attempt < job.max_attempts:
+        story = db.get(Story, job.story_id)
+        snapshot = dict(job.input_snapshot or {})
+        if story and snapshot.get("learning_objectives"):
+            # Discard the blocked scene and its images. Build a new, gentle story
+            # from the learning objectives only, using the same provider checks.
+            goal = snapshot["learning_objectives"][0]
+            now = utcnow()
+            fail_job(db, job, stage=job.current_stage, code="image_provider_moderation",
+                     message="An image was flagged. StorySpark is preparing a new illustration plan.",
+                     retryable=False)
+            replacement = GenerationJob(
+                story_id=job.story_id, user_id=job.user_id, status="queued",
+                attempt=job.attempt + 1, max_attempts=job.max_attempts,
+                stage_state={}, created_at=now, message="Preparing an alternative story for the same lesson.",
+                input_snapshot={
+                    "topic": goal,
+                    "title": "A Story About " + goal[:95],
+                    "age_group": snapshot.get("age_group") or story.age_group,
+                    "learning_objectives": snapshot["learning_objectives"],
+                    "notes": "Create a new, gentle picture-book story in a familiar setting with a calm discussion and fully clothed characters.",
+                },
+            )
+            story.status = "queued"
+            story.updated_at = now
+            db.add(replacement)
+            db.commit()
+            background_tasks.add_task(dispatch_pending)
+            return job_to_out(replacement)
+
+    if body.message == "image_provider_moderation":
+        fail_job(db, job, stage=job.current_stage, code="image_provider_moderation",
+                 message="The image provider flagged a scene. StorySpark could not finish an illustrated version of this lesson after checking with the image provider.",
+                 retryable=False)
+    else:
+        fail_job(db, job, stage=job.current_stage, code="n8n_execution_failed", message=where + detail, retryable=True)
     db.commit()
     log.warning("job %s failed in n8n execution %s at node %s", job.id, body.execution_id, body.node)
     background_tasks.add_task(dispatch_pending)

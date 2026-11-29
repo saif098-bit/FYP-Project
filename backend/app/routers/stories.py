@@ -17,14 +17,15 @@ log = logging.getLogger("storyspark.stories")
 router = APIRouter(prefix="/stories", tags=["stories"], dependencies=[Depends(require_csrf_header)])
 
 
-def get_owned_story(db: Session, user: User, story_id: str) -> Story:
+def get_owned_story(db: Session, user: User, story_id: str, *, lock: bool = False) -> Story:
     """Ownership comes from the authenticated session only. Other users' stories look like 'not found'."""
     not_found = api_error(404, "not_found", "Story not found.")
     try:
         sid = uuid.UUID(story_id)
     except ValueError:
         raise not_found
-    story = db.scalar(select(Story).where(Story.id == sid, Story.user_id == user.id))
+    query = select(Story).where(Story.id == sid, Story.user_id == user.id)
+    story = db.scalar(query.with_for_update() if lock else query)
     if not story:
         raise not_found
     return story
@@ -69,9 +70,10 @@ def get_story(story_id: str, user: User = Depends(get_current_user), db: Session
 
 @router.put("/{story_id}", response_model=StoryOut)
 def update_story(story_id: str, body: StoryIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    story = get_owned_story(db, user, story_id)
-    if story.status != "draft":
-        raise api_error(409, "not_editable", "Only drafts can be edited.")
+    story = get_owned_story(db, user, story_id, lock=True)
+    if story.status not in ("draft", "failed"):
+        raise api_error(409, "not_editable", "Only drafts and failed stories can be edited.")
+    story.status = "draft"
     story.title = body.title
     story.topic = body.topic
     story.age_group = body.age_group

@@ -47,9 +47,9 @@ export function StoryCard({ story, material, onDelete, onGenerate, generating = 
             {story.status === 'failed' ? 'Try again' : 'Generate story'}
           </button>
         )}
-        {story.status === 'draft' && ( // only drafts can be edited; the server refuses changes once a story was generated
+        {(story.status === 'draft' || story.status === 'failed') && (
           <Link to={`/stories/${story.id}/edit`} className="btn btn-secondary btn-sm">
-            <Icon name="edit" size={15} /> Edit
+            <Icon name="edit" size={15} /> {story.status === 'failed' ? 'Revise brief' : 'Edit'}
           </Link>
         )}
         {onDelete && (
