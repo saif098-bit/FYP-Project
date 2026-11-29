@@ -21,3 +21,6 @@ ENV NODE_FUNCTION_ALLOW_EXTERNAL=sharp
 ENV NODE_PATH=/opt/n8n-extra/node_modules:/home/node/node_modules:/usr/local/lib/node_modules
 
 USER node
+COPY n8n/custom /templates/custom
+COPY n8n/veloura.storyspark.json /templates/veloura.storyspark.json
+COPY deploy/init.cjs /bootstrap/init.cjs

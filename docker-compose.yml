@@ -1,12 +1,11 @@
 name: storyspark-recovery
 x-engine: &engine
   image: storyspark-local-n8n:2.27.5
-  build: deploy/n8n-ffmpeg
+  build:
+    context: .
+    dockerfile: deploy/n8n-ffmpeg/Dockerfile
   volumes:
     - engine:/home/node/.n8n
-    - ./n8n/custom:/home/node/.n8n/custom:ro
-    - ./n8n:/templates:ro
-    - ./deploy:/bootstrap:ro
 services:
   db:
     image: postgres:16-alpine
@@ -24,6 +23,7 @@ services:
     <<: *engine
     entrypoint: [node, /bootstrap/init.cjs]
     environment:
+      N8N_CUSTOM_EXTENSIONS: /templates/custom
       N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?missing}
       VELOURA_ENCRYPTED_CREDENTIALS: ${VELOURA_ENCRYPTED_CREDENTIALS:?missing}
       CF_ACCOUNT_FvdtsldP2TRVfyfB: ${CF_ACCOUNT_FvdtsldP2TRVfyfB}
@@ -35,6 +35,7 @@ services:
     depends_on:
       init: {condition: service_completed_successfully}
     environment:
+      N8N_CUSTOM_EXTENSIONS: /templates/custom
       N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
       N8N_RUNNERS_MODE: external
       N8N_RUNNERS_BROKER_LISTEN_ADDRESS: 0.0.0.0
