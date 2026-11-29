@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": ".test-build",
+    "module": "ESNext",
+    "declaration": false,
+    "types": [],
+    "rootDir": "src"
+  },
+  "include": [
+    "src/utils/experience.ts"
+  ]
+}

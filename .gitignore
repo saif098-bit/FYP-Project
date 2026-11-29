@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+dist/
+.test-build/
+backend/media/
+*.log
+*.bak*
+*.sqlite*
+*.pem
+*.key
+*.zip

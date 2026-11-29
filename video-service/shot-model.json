@@ -1,0 +1,66 @@
+{
+  "format": "veloura-shot-chooser-v1",
+  "features": [
+    "subjects",
+    "dialogue",
+    "key_action",
+    "reading_card",
+    "subject_x",
+    "tight"
+  ],
+  "classes": [
+    "hold",
+    "pan",
+    "zoom"
+  ],
+  "trees": [
+    [
+      {
+        "feature": 5,
+        "threshold": 0.5,
+        "left": 1,
+        "right": 6
+      },
+      {
+        "feature": 2,
+        "threshold": 0.5,
+        "left": 2,
+        "right": 5
+      },
+      {
+        "feature": 1,
+        "threshold": 0.5,
+        "left": 3,
+        "right": 4
+      },
+      {
+        "probabilities": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "probabilities": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "probabilities": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      {
+        "probabilities": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  ]
+}
