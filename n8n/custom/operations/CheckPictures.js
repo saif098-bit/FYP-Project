@@ -76,6 +76,7 @@ function visualEvidencePrompt(scene) {
 // ---------- the state of every scene ----------
 const cur = new Map();   // scene_id -> { it, img, status, problems, note, attempt }
 let loops = 0;
+const waited = loopMode ? Number(incoming[0].json._vision_waited || 0) + Number(incoming[0].json._wait_seconds || 0) : 0;
 if (loopMode) {
   loops = (Number(incoming[0].json._loops) || 0) + 1;
   for (const it of incoming) {
@@ -212,7 +213,7 @@ for (const id of ids) {
 }
 
 // too many pauses: accept what is left, so the workflow can never wait forever
-if ([...cur.values()].some((s) => s.status === 'pending') && loops >= MAX_LOOPS) {
+if ([...cur.values()].some((s) => s.status === 'pending') && (loops >= MAX_LOOPS || waited + Math.max(waitSeconds, MIN_WAIT_SECONDS) > 90)) {
   for (const s of cur.values()) if (s.status === 'pending') { s.status = 'accepted_unchecked'; s.note = 'check not possible (rate limit, gave up)'; }
   waitSeconds = 0;
 }
@@ -228,7 +229,7 @@ return ids.map((id) => {
     json: {
       ...base,
       _attempt: s.attempt, _status: s.status, _problems: s.problems, _check_note: s.note,
-      _any_retry: anyRetry, _any_pending: anyPending, _wait_seconds: anyPending ? Math.max(waitSeconds, MIN_WAIT_SECONDS) : 0, _loops: loops,
+      _any_retry: anyRetry, _any_pending: anyPending, _wait_seconds: anyPending ? Math.max(waitSeconds, MIN_WAIT_SECONDS) : 0, _loops: loops, _vision_waited: waited,
     },
     binary: { image: s.img },
   };

@@ -3,6 +3,15 @@ import type { QuizActivity } from '../types/library'
 import { request } from '../api/client'
 import { Button } from './Button'
 
+// randomUUID is unavailable when opening the dev server over plain HTTP on Wi-Fi.
+function newAttemptId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  bytes[6] = (bytes[6] & 0x0f) | 0x40
+  bytes[8] = (bytes[8] & 0x3f) | 0x80
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-')
+}
+
 interface Props {
   storyId: string
   activities: QuizActivity[]
@@ -20,7 +29,7 @@ export function StoryQuiz({ storyId, activities, sceneImage, onComplete }: Props
   const [transfer, setTransfer] = useState<'first' | 'practice' | 'skipped' | null>(null)
   const [learner,setLearner] = useState('')
   const [started,setStarted] = useState(false)
-  const [attempt,setAttempt] = useState(()=>crypto.randomUUID())
+  const [attempt,setAttempt] = useState(newAttemptId)
   const [saving,setSaving] = useState(false)
   const [saveError,setSaveError] = useState('')
   if (!started) return <section className="exp-card"><h2>Who is playing?</h2>
@@ -38,7 +47,7 @@ export function StoryQuiz({ storyId, activities, sceneImage, onComplete }: Props
         {transfer === 'practice' && <p>You worked through a new situation. You can replay it to see what happens with a different choice.</p>}
         {choiceCount > 0 && <p>You solved {solved} of {choiceCount} story challenges.</p>}
         <div className="exp-actions">
-          <Button variant="secondary" onClick={() => { setStarted(false); setAttempt(crypto.randomUUID()); setIndex(0); setSolved(0); setTransfer(null) }}>Replay mission</Button>
+          <Button variant="secondary" onClick={() => { setStarted(false); setAttempt(newAttemptId()); setIndex(0); setSolved(0); setTransfer(null) }}>Replay mission</Button>
           <Button onClick={onComplete}>Remember the story</Button>
         </div>
       </section>
