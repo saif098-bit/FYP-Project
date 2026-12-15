@@ -36,7 +36,14 @@ const inputJson = runInput(cfg.manual ? {} : { body: cfg.body });
 out.input = inputJson;
 
 // ---- 2. the Story Planner prompt, evaluated against that Input ----
-const planner = evalExpr(byName['Story Planner'].parameters.text, { $: mkDollar({ Input: [{ json: inputJson }] }) });
+const plannerModel = cfg.planner_model || 'openai/gpt-oss-120b';
+const plannerRequest = JSON.parse(evalExpr(byName['Story Planner'].parameters.jsonBody, {
+  $json: { _plannerModel: plannerModel }, $: mkDollar({ Input: [{ json: inputJson }] }),
+}));
+out.planner_model = plannerRequest.model;
+out.planner_strict = plannerRequest.response_format?.json_schema?.strict;
+if (out.planner_strict !== true) throw new Error('Planner request must retain strict schema validation');
+const planner = plannerRequest.messages[0].content;
 out.planner_prompt_head = planner.slice(planner.indexOf('Topic:'), planner.indexOf('STORY SHAPE'));
 
 // ---- fake n8n helpers ----

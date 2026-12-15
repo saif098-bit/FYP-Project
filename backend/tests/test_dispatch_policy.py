@@ -9,10 +9,27 @@ from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from app.generation_dispatch import build_job_payload, post_job
-from app.generation_policy import STORY_STATUS_FOR_JOB, stale_reason
+from app.generation_policy import STORY_STATUS_FOR_JOB, defer_stale_video, render_resume_deadline, stale_reason
 from app.log_safety import redact
 
 SECRET = "webhook-secret-for-tests-123456"
+
+
+class RenderResumePolicyTests(unittest.TestCase):
+    def test_render_can_report_after_host_resume_without_bypassing_other_timeouts(self):
+        now = datetime(2026, 12, 3, tzinfo=timezone.utc)
+        deadline = render_resume_deadline(now, now - timedelta(hours=1), None, 30)
+        self.assertEqual(deadline, now + timedelta(minutes=5))
+        self.assertTrue(defer_stale_video("running", "video", now, deadline))
+        self.assertFalse(defer_stale_video("running", "images", now, deadline))
+        self.assertFalse(defer_stale_video("dispatched", "video", now, deadline))
+        self.assertFalse(defer_stale_video("running", "video", deadline, deadline))
+        self.assertEqual(render_resume_deadline(now + timedelta(seconds=30), now, deadline, 30), deadline)
+
+    def test_normal_ticks_do_not_postpone_stale_deadline(self):
+        now = datetime(2026, 12, 3, tzinfo=timezone.utc)
+        self.assertIsNone(render_resume_deadline(now, now - timedelta(seconds=31), None, 30))
+        self.assertEqual(render_resume_deadline(now, None, None, 30), now + timedelta(minutes=5))
 
 
 class FakeN8n:

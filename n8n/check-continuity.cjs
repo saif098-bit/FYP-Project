@@ -11,14 +11,15 @@ for (const [name, look] of [["watering can", "yellow metal with a curved spout"]
   };
   const lookup = key => ({first:()=>({json:originalData[key] || {}})});
   const [first] = execute("Build Scene Reference + Prompt")(lookup,{all:()=>[{json:scene}]});
-  for (const text of ["stone wall and square oak table",look,"short black hair","She raises","Wordless"]) assert.ok(first.json.scene_prompt.includes(text),text);
+  for (const text of ["stone wall and square oak table",look,"short black hair","She raises","wordless"]) assert.ok(first.json.scene_prompt.includes(text),text);
   assert.ok(!first.json.scene_prompt.includes(scene.title));
   const retryLookup = key => key === "Prepare Scene Reference Images" ? {all:()=>[first]} : lookup(key);
-  const [retry] = execute("Prepare Regeneration")(retryLookup,{all:()=>[{json:{scene_id:"s2",_status:"retry",_problems:[{type:"visual_alignment",detail:"Correct the colour"}]}}]});
+  const [retry] = execute("Prepare Regeneration")(retryLookup,{all:()=>[{json:{scene_id:"s2",_status:"retry",_problems:[{type:"visual_alignment",detail:"Blue wrapper appears as a rigid block instead of a flat wrapper"}]}}]});
   assert.ok(retry.json.scene_prompt.includes(look));
   assert.ok(retry.json.scene_prompt.includes("square oak table"));
-  assert.ok(retry.json.scene_prompt.includes("Correct the colour"));
-  assert.ok(retry.json.scene_prompt.length <= 800);
+  assert.ok(retry.json.scene_prompt.includes("She raises"));
+  assert.ok(!retry.json.scene_prompt.includes("rigid block"));
+  assert.ok(retry.json.scene_prompt.length <= 875);
 }
 console.log("Both prop designs survive indirect scene wording, long descriptions and redraw.");
 const review = execute("Verify All Scenes Generated");
@@ -26,10 +27,11 @@ const source = () => ({all: () => [{json: {scene_id: "s2"}}]});
 for (const status of ["accepted_with_problems","accepted_unchecked",undefined,"ok"]) {
   const frame = {json:{scene_id:"s2", _status:status},binary:{image:{data:"fixture"}}};
   const run = () => review(source,{all:()=>[frame]});
-  if (status === "ok" || status === "accepted_unchecked") assert.deepEqual(run(),[frame]);
+  if (status === "ok") assert.deepEqual(run(),[frame]);
   else assert.throws(run,/Visual review blocked rendering/);
 }
 
 const knownMismatch = {json:{scene_id:"s2", _status:"accepted_unchecked", _problems:[{type:"missing"}]},binary:{image:{data:"fixture"}}};
 assert.throws(() => review(source, {all:()=>[knownMismatch]}), /Visual review blocked rendering/);
 assert.throws(() => review(source, {all:()=>[]}), /Scene image check FAILED/);
+

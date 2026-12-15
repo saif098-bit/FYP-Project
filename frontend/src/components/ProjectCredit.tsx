@@ -1,7 +1,7 @@
 export function ProjectCredit({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
   return (
     <p className={`project-credit credit-${tone}`}>
-      <span>FYP — StorySpark AI</span>
+      <span>FYP — Lernova AI</span>
       <span aria-hidden="true"> · </span>
       <span>Saifullah (AI / Backend)</span>
       <span aria-hidden="true"> · </span>

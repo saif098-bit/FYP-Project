@@ -10,9 +10,9 @@ export function AuthShell({ children }: { children: ReactNode }) {
   const signup = useLocation().pathname === '/register'
   return (
     <div className="auth">
-      <aside className="auth-brand" aria-label="About StorySpark AI">
+      <aside className="auth-brand" aria-label="About Lernova AI">
         <div className="auth-brand-inner">
-          <Logo height={42} />
+          <Logo height={46} />
           <figure className="auth-illustration"><img src={art} alt="Two young explorers studying a leaf with a magnifying glass" />
             <figcaption>The Purple Magnifying Glass</figcaption></figure>
           <p className="auth-brand-title">{signup ? 'Create a world for your next lesson.' : 'Your stories are waiting.'}</p>
@@ -23,7 +23,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
 
       <main className="auth-main">
         <div className="auth-top">
-          <Logo height={40} /><img className="auth-mobile-art" src={art} alt="" />
+          <Logo height={46} /><img className="auth-mobile-art" src={art} alt="" />
         </div>
         <motion.div
           className="auth-card"

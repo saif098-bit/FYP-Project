@@ -20,7 +20,7 @@ interface NavState {
 const KEY = 'ss_pending_email'
 
 export default function VerifyEmailPage() {
-  usePageMeta('Verify your email', 'Enter the 6-digit code we emailed you to verify your StorySpark AI account.', true)
+  usePageMeta('Verify your email', 'Enter the 6-digit code we emailed you to verify your Lernova AI account.', true)
   const navigate = useNavigate()
   const state = (useLocation().state as NavState | null) ?? {}
   const { setUser } = useAuth()
@@ -55,7 +55,7 @@ export default function VerifyEmailPage() {
         const user = await authApi.verifyEmail(email, value)
         sessionStorage.removeItem(KEY)
         setSuccess(true)
-        toast.success('Email verified. Welcome to StorySpark AI!')
+        toast.success('Email verified. Welcome to Lernova AI!')
         window.setTimeout(() => {
           setUser(user)
           navigate('/dashboard', { replace: true })

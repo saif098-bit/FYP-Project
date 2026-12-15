@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   STEPS, clampPage, curiosityPrompt, filenameFromDisposition, isInProgress, loadStep, neighbourStep, pageProgress,
-  parseStep, questionIsSafe, resolveMediaUrl, saveStep, statusChipClass, stepIndex, storyFiles, withRetry,
+  parseStep, questionIsSafe, resolveMediaUrl, saveStep, selectSceneReplay, statusChipClass, stepIndex, storyFiles, withRetry,
 } from '../.test-build/utils/experience.js'
 
 test('steps are in the required order', () => {
@@ -107,4 +107,22 @@ test('the remembered step survives and never throws', () => {
   assert.doesNotThrow(() => saveStep('s1', 'watch', { setItem() { throw new Error('quota') } }))
   assert.doesNotThrow(() => saveStep('s1', 'watch', null))
   assert.equal(loadStep('s1', { getItem() { throw new Error('blocked') } }), null)
+})
+
+test('scene replay uses the saved illustration referenced by a practice cue', () => {
+  const opening = { index: 1, url: '/scene/1' }
+  const lesson = { index: 3, url: '/scene/3' }
+  const practice = { kind: 'branch', mode: 'practice', scene_number: 3, hint: 'Look at the soil.' }
+  const transfer = { ...practice, mode: 'transfer', scene_number: 1, hint: 'Imagine another garden.' }
+  assert.deepEqual(selectSceneReplay([opening, lesson], [transfer, practice]), { image: lesson, cue: practice.hint })
+})
+
+test('scene replay handles older stories and unavailable practice illustrations', () => {
+  const opening = { index: 1, url: '/scene/1' }
+  const later = { index: 3, url: '/scene/3' }
+  const unmatched = { kind: 'branch', mode: 'practice', scene_number: 2, hint: 'Look up.' }
+  const replay = selectSceneReplay([later, opening], [unmatched])
+  assert.equal(replay.image, opening)
+  assert.notEqual(replay.cue, unmatched.hint)
+  assert.equal(selectSceneReplay([], [unmatched]), null)
 })

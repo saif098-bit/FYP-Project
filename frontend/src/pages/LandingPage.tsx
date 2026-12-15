@@ -21,13 +21,13 @@ const features = [
 const journey = [['Choose a topic','Start with a subject, a saying or a story pitch.'],['Select the readers','Choose ages 5–7 or 7–11.'],['Define the goal','Describe what the child should be able to do.'],['Generate a story','Review the brief and start production.'],['Watch and read','Open the finished video and comic.'],['Try the lesson','Answer an activity and review the result.']]
 
 export default function LandingPage(){
-  usePageMeta('Visual learning through stories','Create illustrated lessons, narrated videos, comics and learning activities with StorySpark AI.')
+  usePageMeta('Visual learning through stories','Create illustrated lessons, narrated videos, comics and learning activities with Lernova AI.')
   const {user}=useAuth()
   const [open,setOpen]=useState(false)
   const start=user?'/stories/new':'/register'
   return <div className="landing atlas" id="home">
     <a className="skip-link" href="#public-main">Skip to content</a>
-    <header className="landing-header atlas-nav"><Logo height={36}/><button className="nav-toggle" aria-expanded={open} aria-controls="site-menu" onClick={()=>setOpen(!open)}>Menu</button>
+    <header className="landing-header atlas-nav"><Logo height={46}/><button className="nav-toggle" aria-expanded={open} aria-controls="site-menu" onClick={()=>setOpen(!open)}>Menu</button>
     <nav aria-label="Site" id="site-menu" className={open?'is-open':''}>{sections.map(([label,id])=><a key={id} href={'#'+id} onClick={()=>setOpen(false)}>{label}</a>)}</nav>
     <div className="landing-nav">{!user && <Link className="link" to="/login">Sign in</Link>}<Link className="btn btn-primary" to={user?'/dashboard':start}>{user?'Dashboard':'Get started'}</Link></div></header>
     <main id="public-main">
@@ -39,7 +39,7 @@ export default function LandingPage(){
       <section id="journey" className="public-section"><h2>From topic to learning activity</h2><ol className="journey-list">{journey.map(([title,text],i)=><li key={title}><span>{i+1}</span><h3>{title}</h3><p>{text}</p></li>)}</ol></section>
       <div className="public-section audience-grid"><section id="teachers"><Icon name="layers"/><h2>For teachers</h2><p>Introduce a concept with a story, show the video in class and use activity responses to decide what to revisit.</p><Link to={start}>Plan a classroom story →</Link></section>
       <section id="parents"><Icon name="home"/><h2>For parents</h2><p>Start with your child’s question. Read together, pause at a decision and talk about how the lesson fits everyday life.</p><Link to={start}>Make a story together →</Link></section></div>
-      <section id="about" className="public-section closing"><div><h2>What will your learners discover?</h2><p>StorySpark AI is a visual learning project for families and educators. Its workflow connects story planning, illustration, narration and activities around one learning goal.</p></div><Link className="btn btn-primary" to={start}>Start your story <Icon name="arrow-right" size={16}/></Link></section>
-    </main><footer className="product-foot"><Logo height={30}/><p>© {new Date().getFullYear()} StorySpark AI</p><a href="#features">Features</a><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms of Service</Link></footer>
+      <section id="about" className="public-section closing"><div><h2>What will your learners discover?</h2><p>Lernova AI is a visual learning project for families and educators. Its workflow connects story planning, illustration, narration and activities around one learning goal.</p></div><Link className="btn btn-primary" to={start}>Start your story <Icon name="arrow-right" size={16}/></Link></section>
+    </main><footer className="product-foot"><Logo height={36}/><p>© {new Date().getFullYear()} Lernova AI</p><a href="#features">Features</a><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms of Service</Link></footer>
   </div>
 }

@@ -18,6 +18,7 @@
 .shell { min-height: 100dvh; display: block; }
 .sidebar { display: none; }
 .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: rgba(255, 255, 255, 0.96); border-bottom: 1px solid var(--border); }
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
 .shell-main { padding: 20px 16px 96px; outline: none; }
 .bottom-nav { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom, 0); }
 .bottom-link { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px 8px; color: var(--muted); text-decoration: none; font-size: 0.72rem; font-weight: 600; }

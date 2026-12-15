@@ -122,7 +122,7 @@ def list_history(
     """The signed-in user's stories that were sent for generation (running, failed or completed), newest first.
     Only completed ones carry a cover, a page count and a video; drafts that were never generated stay in My Stories."""
     has_job = select(GenerationJob.id).where(GenerationJob.story_id == Story.id, GenerationJob.user_id == user.id).exists()
-    where = (Story.user_id == user.id, has_job)
+    where = (Story.user_id == user.id, Story.language == "en", has_job)
     total = db.scalar(select(func.count()).select_from(Story).where(*where)) or 0
     stories = db.scalars(select(Story).where(*where).order_by(Story.created_at.desc()).limit(limit).offset(offset)).all()
     if not stories:

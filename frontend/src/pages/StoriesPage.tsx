@@ -16,7 +16,7 @@ import type { Story, StoryList } from '../types/story'
 type State = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; data: StoryList }
 
 export default function StoriesPage() {
-  usePageMeta('My Stories', 'Your StorySpark AI stories.', true)
+  usePageMeta('My Stories', 'Your Lernova AI stories.', true)
   const toast = useToast()
   const errorMessage = useErrorMessage()
   const [state, setState] = useState<State>({ status: 'loading' })

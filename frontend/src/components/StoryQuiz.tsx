@@ -3,14 +3,7 @@ import type { QuizActivity } from '../types/library'
 import { request } from '../api/client'
 import { Button } from './Button'
 
-// randomUUID is unavailable when opening the dev server over plain HTTP on Wi-Fi.
-function newAttemptId() {
-  const bytes = crypto.getRandomValues(new Uint8Array(16))
-  bytes[6] = (bytes[6] & 0x0f) | 0x40
-  bytes[8] = (bytes[8] & 0x3f) | 0x80
-  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
-  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-')
-}
+import { newAttemptId } from '../utils/attempt'
 
 interface Props {
   storyId: string
@@ -26,7 +19,8 @@ export function StoryQuiz({ storyId, activities, sceneImage, onComplete }: Props
   const [solved, setSolved] = useState(0)
   const [firstChoice, setFirstChoice] = useState<number | null>(null)
   const [hintUsed, setHintUsed] = useState(false)
-  const [transfer, setTransfer] = useState<'first' | 'practice' | 'skipped' | null>(null)
+  const [reinforced, setReinforced] = useState(false)
+  const [transfer, setTransfer] = useState({ independent: 0, assisted: 0 })
   const [learner,setLearner] = useState('')
   const [started,setStarted] = useState(false)
   const [attempt,setAttempt] = useState(newAttemptId)
@@ -38,16 +32,16 @@ export function StoryQuiz({ storyId, activities, sceneImage, onComplete }: Props
       <Button type="submit">Start activities</Button>
     </form></section>
   const choiceCount = activities.filter((activity) => activity.kind === 'choice' || activity.kind === 'branch').length
+  const transferCount = activities.filter(activity => activity.kind === 'branch' && activity.mode === 'transfer').length
   const activity = activities[index]
   if (!activity) {
     return (
       <section className="exp-card" aria-labelledby="exp-title">
         <h2 id="exp-title">Mission complete</h2>
-        {transfer === 'first' && <p>You used the story’s lesson in a new situation on your first try.</p>}
-        {transfer === 'practice' && <p>You worked through a new situation. You can replay it to see what happens with a different choice.</p>}
+        {transferCount > 0 && <p>Everyday situations: {transfer.independent} of {transferCount} answered independently. {transfer.assisted} solved with help or another try.</p>}
         {choiceCount > 0 && <p>You solved {solved} of {choiceCount} story challenges.</p>}
         <div className="exp-actions">
-          <Button variant="secondary" onClick={() => { setStarted(false); setAttempt(newAttemptId()); setIndex(0); setSolved(0); setTransfer(null) }}>Replay mission</Button>
+          <Button variant="secondary" onClick={() => { setStarted(false); setAttempt(newAttemptId()); setIndex(0); setSolved(0); setTransfer({ independent: 0, assisted: 0 }) }}>Replay mission</Button>
           <Button onClick={onComplete}>Remember the story</Button>
         </div>
       </section>
@@ -70,13 +64,17 @@ export function StoryQuiz({ storyId, activities, sceneImage, onComplete }: Props
     } finally { setSaving(false) }
 
     if (correct) setSolved(solved + 1)
-    if (activity.kind === 'branch' && activity.mode === 'transfer') {
-      setTransfer(correct && firstChoice === activity.answer_index && !hintUsed ? 'first' :
-        firstChoice !== null || hintUsed ? 'practice' : 'skipped')
+    if (correct && activity.kind === 'branch' && activity.mode === 'transfer') {
+      const independent = firstChoice === activity.answer_index && !hintUsed
+      setTransfer(previous => ({
+        independent: previous.independent + Number(independent),
+        assisted: previous.assisted + Number(!independent),
+      }))
     }
     setSelected(null)
     setFirstChoice(null)
     setHintUsed(false)
+    setReinforced(false)
     setRevealed(false)
     setIndex(index + 1)
   }
@@ -90,13 +88,13 @@ export function StoryQuiz({ storyId, activities, sceneImage, onComplete }: Props
       <section className="exp-card mission-card" aria-labelledby="exp-title">
         <header className="mission-header">
           <div>
-            <span className="eyebrow">{activity.mode === 'transfer' ? 'A new situation' : 'Step into the story'}</span>
+            <span className="eyebrow">{activity.mode === 'transfer' ? 'A new situation' : 'Make a prediction'}</span>
             <h2 id="exp-title">Your story mission</h2>
           </div>
           <span className="mission-progress">{index + 1} of {activities.length}</span>
         </header>
         <div className="mission-scene">
-          {illustration && <img src={illustration} alt="" />}
+          {illustration && (selected !== null || reinforced) && <img src={illustration} alt="Revisit the scene to look for evidence" />}
           {activity.setup && <p>{activity.setup}</p>}
         </div>
         <fieldset className="story-quiz-options mission-choices">
@@ -110,13 +108,13 @@ export function StoryQuiz({ storyId, activities, sceneImage, onComplete }: Props
         </fieldset>
         <div className="mission-outcome" aria-live="polite">
           {selected !== null && <><strong>{correct ? 'That helped!' : 'What happened'}</strong><p>{feedback}</p></>}
-          {hintUsed && !correct && <p><strong>Clue</strong> {activity.hint}</p>}
+          {(hintUsed || reinforced) && !correct && <p><strong>Clue</strong> {activity.hint}</p>}
         </div>
         {saveError && <p role="alert">{saveError}</p>}
         <div className="exp-actions">
           {!correct && !hintUsed && <Button variant="ghost" onClick={() => setHintUsed(true)}>Get a clue</Button>}
           {selected !== null && !correct && (
-            <Button variant="secondary" onClick={() => setSelected(null)}>Try another action</Button>
+            <Button variant="secondary" onClick={() => { setReinforced(true); setSelected(null) }}>Look again and try</Button>
           )}
           <Button variant={correct ? 'primary' : 'secondary'} loading={saving} onClick={next}>
             {correct ? 'Continue' : 'Skip this scene'}

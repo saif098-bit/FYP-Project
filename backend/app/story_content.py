@@ -31,7 +31,7 @@ def _quiz(raw: Any) -> dict | None:
     if not isinstance(activities, list):
         return None
     cleaned = []
-    for value in activities[:4]:
+    for value in activities[:6]:
         if not isinstance(value, dict):
             continue
         kind = value.get("kind")

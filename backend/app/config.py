@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     smtp_username: str = ""
     smtp_password: str = ""
     smtp_from_email: str = ""
-    smtp_from_name: str = "StorySpark AI"
+    smtp_from_name: str = "Lernova AI"
 
     @field_validator("secret_key")
     @classmethod

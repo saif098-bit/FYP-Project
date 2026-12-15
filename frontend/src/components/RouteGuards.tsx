@@ -19,5 +19,5 @@ export function ProtectedRoute() {
 export function PublicOnlyRoute() {
   const { user, loading } = useAuth()
   if (loading) return <Splash />
-  return user ? <Navigate to="/dashboard" replace /> : <Outlet />
+  return user ? <Navigate to={user.role === 'admin' ? '/admin' : '/dashboard'} replace /> : <Outlet />
 }

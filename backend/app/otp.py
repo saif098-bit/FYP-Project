@@ -19,13 +19,13 @@ class OtpError(Exception):
         self.status, self.code, self.message, self.retry_after = status, code, message, retry_after
 
 
-def issue_otp(db: Session, email: str, name: str, purpose: str) -> None:
+def issue_otp(db: Session, email: str, name: str, purpose: str, *, context: str = "") -> None:
     """Create/replace the OTP for (email, purpose) and email it. Commits on success."""
     if not settings.smtp_configured:
         raise OtpError(503, "email_not_configured", "Email delivery isn't configured on the server yet.")
 
     now = utcnow()
-    row = db.scalar(select(OtpCode).where(OtpCode.email == email, OtpCode.purpose == purpose))
+    row = db.scalar(select(OtpCode).where(OtpCode.email == email, OtpCode.purpose == purpose).with_for_update())
     if row:
         elapsed = (now - row.last_sent_at).total_seconds()
         if elapsed < settings.otp_resend_cooldown_seconds:
@@ -41,7 +41,7 @@ def issue_otp(db: Session, email: str, name: str, purpose: str) -> None:
         db.add(row)
 
     code = generate_otp()
-    row.code_hash = hash_otp(email, purpose, code)
+    row.code_hash = hash_otp(email, purpose, code + context)
     row.expires_at = now + timedelta(minutes=settings.otp_ttl_minutes)
     row.attempts = 0
     row.last_sent_at = now
@@ -56,9 +56,9 @@ def issue_otp(db: Session, email: str, name: str, purpose: str) -> None:
     db.commit()
 
 
-def check_otp(db: Session, email: str, purpose: str, code: str) -> None:
+def check_otp(db: Session, email: str, purpose: str, code: str, *, context: str = "") -> None:
     """Validate a code. On success the row is deleted (caller must commit)."""
-    row = db.scalar(select(OtpCode).where(OtpCode.email == email, OtpCode.purpose == purpose))
+    row = db.scalar(select(OtpCode).where(OtpCode.email == email, OtpCode.purpose == purpose).with_for_update())
     if not row:
         raise OtpError(400, "invalid_code", "That code isn't valid. Please request a new one.")
     if row.expires_at < utcnow():
@@ -67,7 +67,7 @@ def check_otp(db: Session, email: str, purpose: str, code: str) -> None:
         raise OtpError(400, "code_expired", "That code has expired. Please request a new one.")
     if row.attempts >= settings.otp_max_attempts:
         raise OtpError(429, "too_many_attempts", "Too many incorrect attempts. Please request a new code.")
-    if not hmac.compare_digest(row.code_hash, hash_otp(email, purpose, code)):
+    if not hmac.compare_digest(row.code_hash, hash_otp(email, purpose, code + context)):
         row.attempts += 1
         db.commit()
         left = settings.otp_max_attempts - row.attempts

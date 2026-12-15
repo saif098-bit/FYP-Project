@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import AppLayout from './components/AppLayout'
 import { ProtectedRoute, PublicOnlyRoute } from './components/RouteGuards'
@@ -15,12 +16,15 @@ import StoryExperiencePage from './pages/StoryExperiencePage'
 import StoryFormPage from './pages/StoryFormPage'
 import VerifyEmailPage from './pages/VerifyEmailPage'
 
+const AdminPortal = lazy(() => import('./admin/AdminPortal'))
+
 export default function App() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/privacy" element={<ProductNotice privacy />} />
       <Route path="/terms" element={<ProductNotice privacy={false} />} />
+      <Route path="/admin/*" element={<Suspense fallback={<div className="splash" role="status">Loading administration…</div>}><AdminPortal /></Suspense>} />
       <Route element={<PublicOnlyRoute />}>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />

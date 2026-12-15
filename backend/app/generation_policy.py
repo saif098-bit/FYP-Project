@@ -26,3 +26,21 @@ def stale_reason(
         if now - since > timedelta(minutes=stale_running_minutes):
             return ("stale_job", f"No progress was reported for {stale_running_minutes} minutes, so this run was marked as failed.")
     return None
+
+
+
+def render_resume_deadline(
+    now: datetime, previous_sweep: datetime | None, current_deadline: datetime | None,
+    interval_seconds: int,
+) -> datetime | None:
+    """Give in-progress renders time to reconnect after startup or a host pause."""
+    max_gap = timedelta(seconds=max(120, 3 * interval_seconds))
+    if previous_sweep is None or now - previous_sweep > max_gap:
+        return now + timedelta(minutes=5)
+    return current_deadline
+
+
+def defer_stale_video(
+    status: str, stage: str | None, now: datetime, deadline: datetime | None,
+) -> bool:
+    return status == "running" and stage == "video" and deadline is not None and now < deadline

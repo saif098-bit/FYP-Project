@@ -1,7 +1,7 @@
 import re
 import uuid
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
@@ -61,6 +61,22 @@ class LoginIn(BaseModel):
     remember_me: bool = False
 
 
+class AdminLoginCodeIn(BaseModel):
+    code: str = Field(pattern=r"^[0-9]{6}$")
+
+
+class AdminPasswordChangeIn(BaseModel):
+    current_password: str = Field(min_length=1, max_length=200)
+    password: Annotated[str, AfterValidator(validate_password_strength)]
+    confirm_password: str
+
+    @model_validator(mode="after")
+    def _match(self):
+        if self.password != self.confirm_password:
+            raise ValueError("Passwords do not match.")
+        return self
+
+
 class ResetPasswordIn(BaseModel):
     reset_token: str
     password: str
@@ -78,12 +94,41 @@ class ResetPasswordIn(BaseModel):
         return self
 
 
+class AdminUserUpdateIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=2, max_length=80)
+    email: Email
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, v: str) -> str:
+        v = " ".join(v.split())
+        if len(v) < 2:
+            raise ValueError("Please enter a name.")
+        return v
+
+
+class AdminUserPasswordResetIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    password: Annotated[str, AfterValidator(validate_password_strength)]
+    confirm_password: str
+
+    @model_validator(mode="after")
+    def _match(self):
+        if self.password != self.confirm_password:
+            raise ValueError("Passwords do not match.")
+        return self
+
+
 class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: uuid.UUID
     name: str
     email: str
     created_at: datetime
+    role: Literal["user", "admin"]
 
 
 class OtpSentOut(BaseModel):
@@ -91,6 +136,10 @@ class OtpSentOut(BaseModel):
     email: str
     cooldown_seconds: int
     expires_in_seconds: int
+
+
+class AdminLoginChallengeOut(OtpSentOut):
+    requires_admin_code: Literal[True] = True
 
 
 class ResetTokenOut(BaseModel):

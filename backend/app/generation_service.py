@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from .database import SessionLocal
 from .generation_dispatch import DispatchResult, build_job_payload, post_job
 from .generation_models import JOB_ACTIVE, GenerationJob
-from .generation_policy import stale_reason
+from .generation_policy import defer_stale_video, render_resume_deadline, stale_reason
 from .generation_security import make_job_token
 from .generation_settings import gen_settings
 from .log_safety import redact
@@ -56,7 +56,7 @@ def request_generation(db: Session, user: User, story_id: uuid.UUID) -> tuple[Ge
     """Create a queued job for one of the user's stories. Returns (job, created).
     If the story already has an active job, that job is returned with created=False (double clicks are harmless)."""
     # Lock the story row so two simultaneous requests cannot both create a job.
-    story = db.scalar(select(Story).where(Story.id == story_id, Story.user_id == user.id).with_for_update())
+    story = db.scalar(select(Story).where(Story.id == story_id, Story.user_id == user.id, Story.language == "en").with_for_update())
     if story is None:
         raise api_error(404, "not_found", "Story not found.")
 
@@ -172,12 +172,14 @@ def dispatch_pending() -> int:
                 _record_dispatch_failure(job_id, result)
 
 
-def sweep_stale() -> int:
+def sweep_stale(*, video_resume_deadline: datetime | None = None) -> int:
     """Fail active jobs that stopped reporting (n8n crashed, was restarted, or cannot reach this API)."""
     failed = 0
     with SessionLocal() as db:
         now = utcnow()
         for job in db.scalars(select(GenerationJob).where(GenerationJob.status.in_(JOB_ACTIVE))).all():
+            if defer_stale_video(job.status, job.current_stage, now, video_resume_deadline):
+                continue
             reason = stale_reason(
                 job.status, now,
                 created_at=_aware(job.created_at), dispatched_at=_aware(job.dispatched_at),
@@ -195,9 +197,15 @@ def sweep_stale() -> int:
 
 def run_sweeper(stop: threading.Event) -> None:
     """Background loop started by the app: fail silent jobs, then start queued ones (also after a restart)."""
+    previous_sweep = video_deadline = None
     while True:
+        now = utcnow()
+        video_deadline = render_resume_deadline(
+            now, previous_sweep, video_deadline, gen_settings.sweeper_interval_seconds,
+        )
+        previous_sweep = now
         try:
-            sweep_stale()
+            sweep_stale(video_resume_deadline=video_deadline)
             dispatch_pending()
         except Exception:  # noqa: BLE001  (a database hiccup must not kill the loop)
             log.exception("generation sweeper iteration failed")

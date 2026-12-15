@@ -61,7 +61,10 @@ let topic = '';
 })({ a: safe(() => $('Validation').first().json, {}), b: planned }, 0);
 
 // ---- the adventure question shown to the child, and the answer the story is supposed to give ----
-const plannerData = safe(() => $('Validation').first().json.data, {}) || {};
+const plannerData = {
+  ...safe(() => $('Validation').first().json.data, {}),
+  ...safe(() => $('Validation2').first().json.reviewed_lesson, {}),
+};
 const agentOut = safe(() => $('Story Planner').first().json.output, {}) || {};
 const adventureQuestion = clean(plannerData.adventure_question || agentOut.adventure_question || '');
 const finalAnswer = clean(plannerData.final_answer || agentOut.final_answer || '');

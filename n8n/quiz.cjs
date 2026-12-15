@@ -55,8 +55,11 @@ function createQuiz(plan, scenes, seed) {
       }, "practice", "Put yourself back at the start of the story.", null);
     }
   }
-  const transfer = plan.post_story_challenge;
-  branch(transfer, "transfer", clean(transfer?.setup, 180), null);
+  // Older plans stored a single challenge.
+  const challenges = plan.post_story_challenge;
+  for (const transfer of (Array.isArray(challenges) ? challenges.slice(0, 4) : [challenges])) {
+    branch(transfer, "transfer", clean(transfer?.setup, 180), null);
+  }
   const lesson = clean(plan.final_answer, 400);
   if (!activities.length && lesson) {
     activities.push({ kind: "reflect", prompt: "When could you use what you learned in this story? Think of one example and tell someone.",
@@ -69,7 +72,7 @@ function validQuiz(quiz) {
   if (quiz === null) return true;
   const short = (value, limit) => typeof value === "string" && value.trim() === value && value.length > 0 && value.length <= limit;
   return quiz?.version === 1 && Array.isArray(quiz.activities) && quiz.activities.length > 0 &&
-    quiz.activities.length <= 4 && quiz.activities.every((activity) => {
+    quiz.activities.length <= 6 && quiz.activities.every((activity) => {
       if (!short(activity?.prompt, 240) || !short(activity.feedback, 400)) return false;
       if (activity.kind === "recall" || activity.kind === "reflect") return true;
       if (activity.kind === "branch" && (

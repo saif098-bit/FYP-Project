@@ -9,7 +9,7 @@ moves, spotlight + name tag on the speaker, whoosh / pop sounds) with a more pro
   * "LET'S REMEMBER" and "YOUR TURN" end cards that carry the lesson
 Everything is dynamic: titles, names, texts and colours come from the payload, nothing is hard-coded per story.
 No AI video generation: Pillow draws every frame, numpy builds the audio, FFmpeg encodes H.264 + AAC.
-Frames are streamed into ONE ffmpeg process, so memory stays small on any ffmpeg version.
+Frames are streamed into bounded FFmpeg slices for encoding.
 
 POST /render   JSON body (see below) -> MP4        GET /health
 Add  "options": {"dry_run": true}  to get the planned timeline as JSON without rendering.
@@ -56,6 +56,7 @@ from fastapi.responses import FileResponse
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 from starlette.background import BackgroundTask
 
+from facial_animation import animated_window, prepare_animations, rhubarb_binary
 from shot_direction import predict as predict_shot, shot_features
 
 SR = 44100
@@ -78,6 +79,7 @@ DEFAULTS = {
     "camera": "subtle",            # subtle | none
     "shot_direction": "legacy",  # legacy | rules | model
     "speaker_focus": True,         # zoom + spotlight + name tag on the speaking character
+    "facial_animation": True,      # optional, only for a recognized speaking face
     "captions": True,              # text of the spoken line under the picture
     "chapter_labels": True,        # "CHAPTER 2 - title" for the first seconds of every scene
     "cover": True,                 # title card at the start
@@ -332,7 +334,7 @@ def smooth_series(v, attack, release):
 
 # ----------------------------------------------------------------------------- panels / camera
 class Panel:
-    def __init__(self, meta, img, W, H, is_page, with_caption):
+    def __init__(self, meta, img, W, H, is_page, with_caption, fit_page=False):
         self.meta, self.img = meta, img
         self.w, self.h = img.size
         self.id = meta.get("panel_id")
@@ -342,11 +344,17 @@ class Panel:
         self.d_speaker = d[0].get("character_id") if d else None
         self.d_text = d[0].get("text") if d else ""
         self.is_page = is_page
+        self.fit_page = fit_page
         self.bg = None
         self.bg_plain = None
         self.W, self.H = W, H
         # base window = the biggest part of the image that has the video's shape (pages), or the whole panel (comic panels)
-        if is_page:
+        if fit_page:
+            self.bw = self.bh = 1.0
+            scale = min(W / self.w, H / self.h)
+            ww, wh = round(self.w * scale), round(self.h * scale)
+            self.win = ((W - ww) // 2, (H - wh) // 2, ww, wh)
+        elif is_page:
             if self.w / self.h >= W / H:
                 self.bh, self.bw = 1.0, (self.h * W / H) / self.w
             else:
@@ -729,7 +737,9 @@ def load_scenes(data, W, H, opts):
                 img = Image.open(io.BytesIO(base64.b64decode(pm["image_b64"]))).convert("RGB")
             except Exception:
                 raise BuildError(f"Scene {sid}: panel {pm.get('panel_id') or n + 1} is not a readable image.")
-            panels.append(Panel(pm, img, W, H, is_page, bool(opts["captions"])))
+            panels.append(Panel(pm, img, W, H, is_page, bool(opts["captions"]),
+                                fit_page=(is_page and sc.get("page_kind") == "todays_adventure"
+                                          and sc.get("page_motion") != "picture_to_question")))
         segs = []
         for k, sg in enumerate(sc.get("segments") or []):
             x = read_clip(sg.get("audio_b64"), f"scene {sid}, line {k + 1}")
@@ -852,6 +862,7 @@ def plan(data, opts):
         meta = sc["meta"]
         is_last_scene = si == len(scenes) - 1
         explicit = (not sc["is_page"]) and all(sg.get("panel_id") and any(p.id == sg["panel_id"] for p in panels) for sg in segs)
+        animate_panels = explicit and len({p.id for p in panels}) == len(panels)
         if sc["is_page"]:
             assigned, used = {}, set()
         elif explicit:
@@ -912,6 +923,9 @@ def plan(data, opts):
                 bt = {"panel": pn, "t0": b0, "dur": b1 - b0, "speaker": speaker if (is_char or sc["is_page"]) else None,
                       "move": 1.0, "mask": None, "tag": None, "scene_id": meta.get("scene_id"), "kind": "narrator" if not is_char else "dialogue",
                       "caption": caption, "chapter": chapter, "scene_t0": scene_start}
+                if opts["facial_animation"] is True and animate_panels and is_char and speaker in chars:
+                    bt["_animation_segment"] = sg
+                    bt["_voice_start"] = a0
                 prev = beats[-1] if beats else None
                 same_panel = prev is not None and prev.get("panel") is pn
                 # ---- camera
@@ -930,7 +944,7 @@ def plan(data, opts):
                         c0 = prev["cam1"]
                     bt.update(cam0=c0, cam1=c1)
                     bt["preset"] = name
-                if cam_on and not sc["is_page"] and opts["shot_direction"] != "legacy":
+                if cam_on and not sc["is_page"] and not is_char and opts["shot_direction"] != "legacy":
                     features = shot_features(pn, speaker, is_char)
                     if opts["shot_direction"] == "model":
                         action = predict_shot(features)
@@ -943,12 +957,14 @@ def plan(data, opts):
                     else:
                         action = "hold"
                     target = features["subject_x"]
+                    if features["key_action"] or features["subjects"] != 1:
+                        action = "hold"
                     if action == "hold":
                         start, end = preset_cams("static", pn)
                     elif action == "pan":
                         start, end = preset_cams("pan_left" if target < 0.5 else "pan_right", pn)
                     else:
-                        start, end = (0.5, 0.5, 1.0), (target, 0.5, 1.10)
+                        start, end = (0.5, 0.5, 1.0), (target, features["subject_y"], 1.08)
                     bt.update(cam0=start, cam1=end, shot_action=action)
                 # ---- transition into this beat
                 if prev is None:
@@ -1018,6 +1034,9 @@ def page_motion(meta, p, k, n, speaker, prev, name_of, colors, focus_on):
         mask = make_mask(p, 0.5, cy, 0.85, card_h * 0.62, 0.62, power=2.0) if focus_on else None
         tag = (name_of(speaker), colors.get(speaker, PALETTE[0])) if (focus_on and speaker != "narrator") else None
         return start, (0.5, cy, 1.0), 0.45, mask, tag
+    if p.fit_page:
+        wide = (0.5, 0.5, 1.0)
+        return wide, wide, 1.0, None, None
     if kind == "todays_adventure":
         ys = [P2_PICTURE_Y, P2_BUBBLE_Y, P2_BOTTOM_Y]
         a = ys[min(k, 1)] if n > 1 else ys[0]
@@ -1112,7 +1131,16 @@ def render_beat(bt, lt, env, opts):
     cam = tuple(c0[i] + (c1[i] - c0[i]) * prog for i in range(3))
     x0, y0, x1, y1 = rect_of(cam, p.bw, p.bh)
     wx, wy, ww, wh = p.win
-    win = p.img.resize((ww, wh), Image.BILINEAR, box=(x0 * p.w, y0 * p.h, x1 * p.w, y1 * p.h))
+    box = (x0 * p.w, y0 * p.h, x1 * p.w, y1 * p.h)
+    win = None
+    if bt.get("animation") is not None:
+        try:
+            win = animated_window(p.img, (ww, wh), box, bt["animation"], lt)
+        except Exception as exc:
+            bt["animation"] = None
+            log(f"Facial animation skipped for a beat: {type(exc).__name__}")
+    if win is None:
+        win = p.img.resize((ww, wh), Image.BILINEAR, box=box)
     mask = bt["mask"]
     if mask is not None:
         s = smooth((lt - 0.05) / 0.45) * (1 - smooth((lt - (bt["dur"] - 0.3)) / 0.3)) * (0.85 + 0.15 * env)
@@ -1121,7 +1149,10 @@ def render_beat(bt, lt, env, opts):
             mw, mh = mask.size
             m = mask.resize((ww, wh), Image.BILINEAR, box=(x0 * mw, y0 * mh, x1 * mw, y1 * mh)).point(lut)
             win = ImageChops.multiply(win, Image.merge("RGB", (m, m, m)))
-    if p.is_page:
+    if p.fit_page:
+        canvas = Image.new("RGB", (W, H), (20, 28, 34))
+        canvas.paste(win, (wx, wy))
+    elif p.is_page:
         canvas = win
     else:
         canvas = p.background().copy()
@@ -1288,6 +1319,14 @@ def render(pl, opts, out_path, workdir):
     vtrack = build_audio(pl, opts, wav)
     venv = voice_envelope(vtrack, fps, frames)
     warm(pl, opts)
+    if opts["facial_animation"] is True:
+        try:
+            pl["animation_stats"] = prepare_animations(pl["beats"], SR, workdir)
+        except Exception as exc:
+            for beat in pl["beats"]:
+                beat.pop("animation", None)
+            pl["animation_stats"] = {"beats": 0, "error": type(exc).__name__}
+        log(f"facial animation: {pl['animation_stats']}")
 
     workers = max(1, min(render_workers(), frames // 30 or 1))
     size = int(max(45, min(150, math.ceil(frames / (workers * 4)))))      # small slices keep every worker busy
@@ -1424,7 +1463,7 @@ def health():
     ok = subprocess.run(["ffmpeg", "-version"], capture_output=True).returncode == 0
     fam = os.path.basename(font_file(True) or "none")
     return {"status": "ok" if ok else "ffmpeg missing", "ffmpeg": ok, "font": fam, "music_files": len(music_files()), "version": "3.4-fast",
-            "cpus": os.cpu_count(), "render_workers": render_workers()}
+            "cpus": os.cpu_count(), "render_workers": render_workers(), "facial_animation": rhubarb_binary() is not None}
 
 
 @app.post("/render")
@@ -1454,7 +1493,8 @@ def render_endpoint(data: dict = Body(...)):
                 log(f"shot direction {opts['shot_direction']}: {choices}")
             log(f"done: {frames} frames, {pl['total']:.1f}s video, {time.time() - t0:.0f}s render")
             return FileResponse(out, media_type="video/mp4", filename="story.mp4",
-                                headers={"X-Video-Seconds": f"{pl['total']:.2f}"},
+                                headers={"X-Video-Seconds": f"{pl['total']:.2f}",
+                                         "X-Animated-Beats": str(pl.get("animation_stats", {}).get("beats", 0))},
                                 background=BackgroundTask(shutil.rmtree, tmp, True))
         except BuildError as e:
             shutil.rmtree(tmp, ignore_errors=True)
@@ -1464,3 +1504,5 @@ def render_endpoint(data: dict = Body(...)):
             shutil.rmtree(tmp, ignore_errors=True)
             traceback.print_exc()
             raise HTTPException(status_code=500, detail=f"{type(e).__name__}: {e}")
+        finally:
+            _SHARED.clear()

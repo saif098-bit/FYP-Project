@@ -40,9 +40,16 @@ def hash_otp(email: str, purpose: str, code: str) -> str:
     return hmac.new(settings.secret_key.encode("utf-8"), msg, hashlib.sha256).hexdigest()
 
 
-def create_token(subject: str, purpose: str, expires_in: timedelta, pwf: str) -> str:
+def create_token(subject: str, purpose: str, expires_in: timedelta, pwf: str, *, session_version: int | None = None,
+                 email_verified_session: bool = False, challenge_id: str | None = None) -> str:
     now = datetime.now(timezone.utc)
     payload = {"sub": subject, "purpose": purpose, "pwf": pwf, "iat": now, "exp": now + expires_in}
+    if session_version is not None:
+        payload["sv"] = session_version
+    if email_verified_session:
+        payload["admin_email"] = True
+    if challenge_id is not None:
+        payload["challenge_id"] = challenge_id
     return jwt.encode(payload, settings.secret_key, algorithm=ALGORITHM)
 
 

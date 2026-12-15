@@ -200,5 +200,5 @@ form { display: grid; gap: 18px; margin-top: 20px; }
   .dash-user { gap: 8px; }
   .dash-user .btn { padding: 0 12px; font-size: 0.875rem; }
   .landing-header .logo-link img,
-  .dash-header .logo-link img { height: 32px; }
+  .dash-header .logo-link img { height: 36px; }
 }

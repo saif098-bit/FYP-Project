@@ -13,7 +13,7 @@ export function LessonShowcase() {
   const [page,setPage] = useState(0)
   const [answer,setAnswer] = useState<number | null>(null)
   return <section id="showcase" className="public-section showcase">
-    <div className="section-intro"><h2>Inside a StorySpark lesson</h2><p>Explore a sample from <em>The Yellow Watering Can</em>.</p></div>
+    <div className="section-intro"><h2>Inside a Lernova AI lesson</h2><p>Explore a sample from <em>The Yellow Watering Can</em>.</p></div>
     <div className="demo-shell">
       <div className="demo-controls" aria-label="Lesson preview">{modes.map(m=><button key={m} aria-pressed={mode===m} onClick={()=>setMode(m)}>{m}</button>)}</div>
       <div className="demo-body" aria-live="polite">

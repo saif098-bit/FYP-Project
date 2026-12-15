@@ -1,24 +1,41 @@
-# StorySpark AI
+# Learn Through Innovation AI — Frontend Phase 1 (Authentication)
 
-StorySpark turns learning objectives into illustrated stories, narrated videos, comics and activities for children. The application combines React, FastAPI, PostgreSQL, Veloura on n8n, Piper narration and a local shot-direction model.
+React + Vite + TypeScript frontend → FastAPI backend → PostgreSQL (Docker). Email OTP via Gmail SMTP.
 
-## Restore your installation
+## Run locally (Windows, PowerShell)
 
-Install Docker Desktop with Linux containers. Download or clone this repository. Copy your separately backed-up private recovery file to **.env** next to docker-compose.yml. Open a terminal in this folder and run:
-
-```sh
-docker compose up --build -d
-docker compose ps -a
+### 1. Database
+```powershell
+copy .env.example .env          # set POSTGRES_PASSWORD (letters+digits only, no @ : / #)
+docker compose up -d
 ```
 
-The first build requires internet access for images, packages and checksum-verified voice downloads. The init and voices containers should exit successfully. Open the website at http://127.0.0.1:8000 and n8n at http://127.0.0.1:5678. On a fresh n8n installation, complete owner setup locally. Use available local ports 8000 and 5678. Running the same ports alongside an older installation will cause a conflict.
+### 2. Backend
+```powershell
+cd backend
+python -m venv .venv            # Python 3.11–3.13
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env
+python -c "import secrets; print(secrets.token_urlsafe(48))"   # paste result as SECRET_KEY
+```
+Edit `backend/.env`: same DB password as the root `.env`, your Gmail address, and the 16-character Google App Password (no spaces) as `SMTP_PASSWORD`.
+```powershell
+uvicorn app.main:app --reload --port 8000
+```
+Check http://127.0.0.1:8000/api/health and the API docs at http://127.0.0.1:8000/docs.
 
-## Credentials and workflow exports
+### 3. Frontend
+```powershell
+cd frontend
+npm install
+copy .env.example .env
+npm run dev
+```
+Open http://localhost:5173
 
-The six Veloura Groq operations use the bundled native node under n8n/custom. Select its Header Auth credential in the n8n node editor. Provider authorization is attached by n8n to the fixed Groq endpoint. Other provider and webhook nodes also use saved n8n credentials. Workflow JSON contains the credential references. Export only the current workflow when sharing; do not share credential exports, execution data or historical workflows.
-
-The recovery .env holds application secrets, encrypted n8n credential records and their matching encryption key. Keep it in a password manager or encrypted offline backup. It grants access to the providers. The example file lists the settings. A blank example alone cannot restore an owner's credentials. On a fresh volume the init service imports the encrypted records and publishes Veloura. Later starts reuse that volume. Refresh your private backup after rotating credentials.
-
-## What a restore includes
-
-A fresh install provides the application, workflows and renderer model. PostgreSQL users, story history, learner progress, previously generated media and n8n execution history are stored in Docker volumes. Back those up separately if you need the same data on a replacement machine. Live generation depends on valid provider accounts, quota and SMTP configuration.
+## Verify data landed in PostgreSQL
+```powershell
+docker exec -it storyspark-db psql -U storyspark -d storyspark -c "select email, is_verified, left(password_hash,7) as hash_prefix from users;"
+```
+`hash_prefix` should start with `$2b$` (bcrypt). OTP table stores only HMAC hashes.

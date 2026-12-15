@@ -117,7 +117,10 @@ const topicHints = [];
 const topic = [...new Set(topicHints)][0] || '';
 
 // the question and answer decided by the story planner
-const plannerData = safe(() => $('Validation').first().json.data, {}) || {};
+const plannerData = {
+  ...safe(() => $('Validation').first().json.data, {}),
+  ...safe(() => $('Validation2').first().json.reviewed_lesson, {}),
+};
 const agentOut = safe(() => $('Story Planner').first().json.output, {}) || {};
 const storyQuestion = clean(plannerData.adventure_question || agentOut.adventure_question || '', 120);
 const storyAnswer = clean(plannerData.final_answer || agentOut.final_answer || '', 200);

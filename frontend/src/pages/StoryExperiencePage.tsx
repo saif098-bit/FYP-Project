@@ -36,8 +36,8 @@ export default function StoryExperiencePage() {
   const urlStep = parseStep(params.get('step'))
   const step: Step = urlStep ?? 'curious'
 
-  const load = useCallback(async () => {
-    setState({ status: 'loading' })
+  const load = useCallback(async (background = false) => {
+    if (!background) setState({ status: 'loading' })
     try {
       setState({ status: 'ready', data: await libraryApi.experience(storyId) })
     } catch (err) {
@@ -60,6 +60,23 @@ export default function StoryExperiencePage() {
   useEffect(() => {
     void load()
   }, [load])
+
+  const generationActive = state.status === 'pending' &&
+    (state.story.status === 'queued' || state.story.status === 'generating')
+  useEffect(() => {
+    if (!generationActive) return
+    let active = true
+    async function checkTerminalStatus() {
+      try {
+        const story = await storiesApi.get(storyId)
+        if (active && (story.status === 'failed' || story.status === 'completed')) await load(true)
+      } catch {
+        // Keep the current progress visible during a transient poll failure.
+      }
+    }
+    const timer = window.setInterval(() => void checkTerminalStatus(), 6000)
+    return () => { active = false; window.clearInterval(timer) }
+  }, [generationActive, storyId, load])
 
   // Opening a story without ?step= resumes at the step the child last reached on this device.
   const ready = state.status === 'ready'

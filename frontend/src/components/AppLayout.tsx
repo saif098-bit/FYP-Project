@@ -16,6 +16,7 @@ const NAV: { to: string; label: string; icon: IconName }[] = [
 
 export default function AppLayout() {
   const { user, logout } = useAuth()
+  const navigation = user?.role === 'admin' ? [...NAV, { to: '/admin', label: 'Administration', icon: 'layers' }] : NAV
   const navigate = useNavigate()
   const toast = useToast()
   const { pathname } = useLocation()
@@ -37,10 +38,10 @@ export default function AppLayout() {
       <a href="#main" className="skip-link">Skip to content</a>
 
       <aside className="sidebar" aria-label="Sidebar">
-        <Logo to="/dashboard" height={38} />
+        <Logo to="/dashboard" height={46} />
         <nav aria-label="Main">
           <ul className="side-nav">
-            {NAV.map((n) => (
+            {navigation.map((n) => (
               <li key={n.to}>
                 <NavLink to={n.to} end className={({ isActive }) => `side-link ${isActive ? 'active' : ''}`}>
                   <Icon name={n.icon} size={18} />
@@ -65,10 +66,15 @@ export default function AppLayout() {
       </aside>
 
       <header className="topbar">
-        <Logo to="/dashboard" height={32} />
-        <button type="button" className="icon-btn-solid" onClick={onLogout} aria-label="Sign out">
-          <Icon name="logout" size={18} />
-        </button>
+        <Logo to="/dashboard" height={40} />
+        <div className="topbar-actions">
+          {user?.role === 'admin' && <NavLink to="/admin" className="icon-btn-solid" aria-label="Administration" title="Administration">
+            <Icon name="layers" size={18} />
+          </NavLink>}
+          <button type="button" className="icon-btn-solid" onClick={onLogout} aria-label="Sign out">
+            <Icon name="logout" size={18} />
+          </button>
+        </div>
       </header>
 
       <main id="main" className="shell-main" tabIndex={-1}>

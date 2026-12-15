@@ -7,14 +7,15 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from sqlalchemy import text
+from sqlalchemy import inspect, text
 
+from .admin_models import migrate_admin_schema
 from .config import settings
 from .database import Base, engine
 from . import generation_models  # noqa: F401  (registers the generation tables for create_all)
 from .generation_service import run_sweeper
 from .generation_settings import gen_settings
-from .routers import auth, generation, ideas, learning, library, n8n_callbacks, stories
+from .routers import admin, auth, generation, ideas, learning, library, n8n_callbacks, stories
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("storyspark")
@@ -33,6 +34,12 @@ async def lifespan(_: FastAPI):
     else:
         raise RuntimeError("Could not connect to PostgreSQL. Is the Docker container running?")
     Base.metadata.create_all(bind=engine)
+    with engine.begin() as connection:
+        if "language" not in {column["name"] for column in inspect(connection).get_columns("stories")}:
+            column = "IF NOT EXISTS language" if connection.dialect.name == "postgresql" else "language"
+            connection.execute(text(f"ALTER TABLE stories ADD COLUMN {column} VARCHAR(2) NOT NULL DEFAULT 'en'"))
+    migrate_admin_schema(engine)
+    admin.dispatch_pending_account_notifications()
     if not settings.smtp_configured:
         log.warning("SMTP is not configured: registration and password reset will return 503 until it is.")
     if not gen_settings.dispatch_configured:
@@ -44,7 +51,7 @@ async def lifespan(_: FastAPI):
     stop.set()
 
 
-app = FastAPI(title="StorySpark AI API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Learn Through Innovation AI API", version="0.1.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -85,3 +92,4 @@ app.include_router(n8n_callbacks.router, prefix="/api")
 app.include_router(learning.router, prefix="/api")
 
 app.include_router(ideas.router, prefix="/api")
+app.include_router(admin.router, prefix="/api")

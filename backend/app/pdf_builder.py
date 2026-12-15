@@ -110,7 +110,7 @@ def iter_pdf(pages: Sequence[JpegInfo], title: str = "") -> Iterator[bytes]:
     yield out.obj(1, b"1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n")
     kids = b" ".join(f"{4 + 3 * i} 0 R".encode() for i in range(n))
     yield out.obj(2, b"2 0 obj\n<< /Type /Pages /Count " + str(n).encode() + b" /Kids [" + kids + b"] >>\nendobj\n")
-    yield out.obj(3, b"3 0 obj\n<< /Title " + _text_string(title) + b" /Producer (StorySpark AI) >>\nendobj\n")
+    yield out.obj(3, b"3 0 obj\n<< /Title " + _text_string(title) + b" /Producer (Lernova AI) >>\nendobj\n")
 
     for i, info in enumerate(pages):
         page_no, content_no, image_no = 4 + 3 * i, 5 + 3 * i, 6 + 3 * i

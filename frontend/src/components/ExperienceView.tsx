@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { API_BASE_URL } from '../config/env'
 import type { Experience } from '../types/library'
-import { curiosityPrompt, neighbourStep, resolveMediaUrl, type Step } from '../utils/experience'
+import { curiosityPrompt, neighbourStep, resolveMediaUrl, selectSceneReplay, type Step } from '../utils/experience'
 import { Alert } from './Alert'
 import { Button } from './Button'
 import { ComicViewer } from './ComicViewer'
@@ -12,6 +12,8 @@ import { MediaImage } from './MediaImage'
 import { StepNav } from './StepNav'
 import { VideoPlayer } from './VideoPlayer'
 import { StoryQuiz } from './StoryQuiz'
+import { LearningCheckpoint } from './LearningCheckpoint'
+import { SceneReplay } from './SceneReplay'
 
 interface Props {
   data: Experience
@@ -24,6 +26,7 @@ export function ExperienceView({ data, step: requestedStep, onStep }: Props) {
   const { story, assets, content } = data
   const activities = content?.quiz?.activities ?? []
   const withQuiz = activities.length > 0
+  const replay = selectSceneReplay(assets.scene_images, activities)
   const step = requestedStep === 'quiz' && !withQuiz ? 'remember' : requestedStep
   const resolve = (p: string) => resolveMediaUrl(p, API_BASE_URL)
 
@@ -31,6 +34,8 @@ export function ExperienceView({ data, step: requestedStep, onStep }: Props) {
     <>
       <StepNav current={step} onSelect={onStep} withQuiz={withQuiz} />
 
+      {(step === 'curious' || step === 'quiz') && <LearningCheckpoint
+        key={story.id + step} storyId={story.id} activities={activities} phase={step === 'curious' ? 'pre' : 'delayed'} />}
       {step === 'curious' && (
         <section className="exp-card" aria-labelledby="exp-title">
           <h2 id="exp-title">Get Curious</h2>
@@ -79,6 +84,15 @@ export function ExperienceView({ data, step: requestedStep, onStep }: Props) {
             </div>
           </div>
         </section>
+      )}
+
+      {(step === 'quiz' || step === 'remember') && replay && (
+        <SceneReplay
+          key={`${story.id}:${step}`}
+          src={resolve(replay.image.url)}
+          sceneNumber={replay.image.index}
+          cue={replay.cue}
+        />
       )}
 
       {step === 'quiz' && withQuiz && (

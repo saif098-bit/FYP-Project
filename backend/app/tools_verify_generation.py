@@ -115,7 +115,7 @@ class FakeN8n:
             if title.startswith("GC-fail"):
                 prog("images", "started")
                 self._cb(p, "fail", data=json.dumps({"stage": "images", "code": "scene_image_failed", "retryable": True,
-                                                     "message": "Groq error with key gsk_" + "x" * 24 + " Bearer abcdefghijklmnop"}).encode())
+                                                     "message": "Groq error with key gsk_ABCDEFGH12345678 Bearer abcdefghijklmnop"}).encode())
                 return
             self.release.wait(120)
             for stage in ("planning", "characters", "script", "images", "narration", "comic", "video"):

@@ -12,7 +12,7 @@ import { usePageMeta } from '../hooks/usePageMeta'
 import { validateConfirm, validateEmail, validateName, validatePassword } from '../utils/validation'
 
 export default function RegisterPage() {
-  usePageMeta('Create your account', 'Create a StorySpark AI account to build illustrated learning stories for kids.')
+  usePageMeta('Create your account', 'Create a Lernova AI account to build illustrated learning stories for kids.')
   const navigate = useNavigate()
 
   const [name, setName] = useState('')

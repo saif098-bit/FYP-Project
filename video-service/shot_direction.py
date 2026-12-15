@@ -39,6 +39,7 @@ def shot_features(panel, speaker, is_dialogue):
         "key_action": int(kind in ACTION_PANELS),
         "reading_card": 0,
         "subject_x": target,
+        "subject_y": normalized(head.get("fy"), 0.5) if head else 0.5,
         "tight": int(kind == "close_up" or any(normalized(h.get("fr"), 0) >= 0.19 for h in panel.heads)),
     }
 

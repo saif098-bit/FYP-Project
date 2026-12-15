@@ -25,7 +25,7 @@ const fade = {
 }
 
 export default function ForgotPasswordPage() {
-  usePageMeta('Reset your password', 'Recover access to your StorySpark AI account with a one-time code sent to your email.')
+  usePageMeta('Reset your password', 'Recover access to your Lernova AI account with a one-time code sent to your email.')
   const navigate = useNavigate()
   const toast = useToast()
   const { remaining, start } = useCooldown()

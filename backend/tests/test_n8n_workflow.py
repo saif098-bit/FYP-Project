@@ -147,7 +147,8 @@ class WorkflowStructure(unittest.TestCase):
 
     def test_webhook_is_authenticated_and_answers_immediately(self):
         p = self.nodes["StorySpark Webhook"]["parameters"]
-        self.assertEqual((p["httpMethod"], p["authentication"], p["responseMode"]), ("POST", "headerAuth", "onReceived"))
+        self.assertEqual((p["httpMethod"], p["authentication"], p.get("responseMode", "onReceived")),
+                         ("POST", "headerAuth", "onReceived"))
         self.assertEqual(self.wf["connections"]["StorySpark Webhook"]["main"][0][0]["node"], "Input")
         self.assertIn("When clicking ‘Execute workflow’", self.wf["connections"])  # manual trigger kept
 
@@ -217,6 +218,14 @@ class NodeBehaviour(unittest.TestCase):
                        "Requested story title", "Ali and the Clean Park", "friendly dog"):
             self.assertIn(needle, head)
         self.assertNotIn("No Bullying", head)  # the hard-coded example never replaces the request
+
+    def test_planner_retry_models_keep_the_real_request_schema(self):
+        for model in ("openai/gpt-oss-120b", "openai/gpt-oss-20b"):
+            with self.subTest(model=model):
+                jid, tok = self.fake.new_job()
+                out = self.run_node(jid, tok, planner_model=model)
+                self.assertEqual(out["planner_model"], model)
+                self.assertTrue(out["planner_strict"])
 
     def test_empty_objectives_fall_back_to_topic_not_to_the_example(self):
         cfgbody = {"learning_objectives": [], "notes": None}

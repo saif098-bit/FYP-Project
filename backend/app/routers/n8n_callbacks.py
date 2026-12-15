@@ -293,7 +293,7 @@ def post_execution_failure(
             goal = snapshot["learning_objectives"][0]
             now = utcnow()
             fail_job(db, job, stage=job.current_stage, code="image_provider_moderation",
-                     message="An image was flagged. StorySpark is preparing a new illustration plan.",
+                     message="An image was flagged. Lernova AI is preparing a new illustration plan.",
                      retryable=False)
             replacement = GenerationJob(
                 story_id=job.story_id, user_id=job.user_id, status="queued",
@@ -316,7 +316,7 @@ def post_execution_failure(
 
     if body.message == "image_provider_moderation":
         fail_job(db, job, stage=job.current_stage, code="image_provider_moderation",
-                 message="The image provider flagged a scene. StorySpark could not finish an illustrated version of this lesson after checking with the image provider.",
+                 message="The image provider flagged a scene. Lernova AI could not finish an illustrated version of this lesson after checking with the image provider.",
                  retryable=False)
     else:
         fail_job(db, job, stage=job.current_stage, code="n8n_execution_failed", message=where + detail, retryable=True)

@@ -6,9 +6,9 @@ interface Props {
   to?: string
 }
 
-export function Logo({ variant = 'horizontal', height = 44, to = '/' }: Props) {
-  return <Link to={to} className="logo-link spark-logo" aria-label="StorySpark AI home">
-    <img src="/storyspark-mark.svg" width={height} height={height} alt="" />
-    {variant === 'horizontal' && <span style={{fontSize:height * .63}}>Story<span>Spark</span> <small>AI</small></span>}
+export function Logo({ variant = 'horizontal', height = 48, to = '/' }: Props) {
+  return <Link to={to} className="logo-link spark-logo" aria-label="Lernova AI home">
+    <img src={variant === 'horizontal' ? '/learnova-logo.svg' : '/learnova-mark.svg'}
+      width={variant === 'horizontal' ? Math.round(height * 3.81) : height} height={height} alt="" />
   </Link>
 }

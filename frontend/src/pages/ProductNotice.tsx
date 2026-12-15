@@ -4,9 +4,9 @@ import { usePageMeta } from '../hooks/usePageMeta'
 
 export default function ProductNotice({privacy}:{privacy:boolean}) {
   const title=privacy?'Privacy Policy':'Terms of Service'
-  usePageMeta(title,'Information about the StorySpark AI project.')
+  usePageMeta(title,'Information about the Lernova AI project.')
   return <main className="notice-page"><Logo/><h1>{title}</h1>
-    {privacy ? <><h2>Account and learning data</h2><p>StorySpark stores your name, email, password hash, story briefs and generated materials. Learning activities associate answers and outcomes with the learner nickname you enter. Choose a nickname suitable for a shared classroom account.</p>
+    {privacy ? <><h2>Account and learning data</h2><p>Lernova AI stores your name, email, password hash, story briefs and generated materials. Learning activities associate answers and outcomes with the learner nickname you enter. Choose a nickname suitable for a shared classroom account.</p>
     <h2>How the service uses data</h2><p>A session cookie keeps you signed in. Verification and recovery use your email provider. The generation workflow sends prompts and necessary media to its configured AI providers. Avoid putting private information into a story brief.</p>
     <h2>Your library</h2><p>The library uses your signed-in account to control access to stories and media. You can remove a story from My Stories.</p></> :
     <><h2>Using this educational project</h2><p>Teachers and parents can create materials for learning and guide children through the activities. Use content you have permission to submit and check generated material for accuracy and age suitability before sharing it with children.</p>

@@ -13,7 +13,7 @@ function setMeta(name: string, content: string, attr: 'name' | 'property' = 'nam
 /** Per-page title/description (and noindex for private pages). */
 export function usePageMeta(title: string, description: string, noindex = false) {
   useEffect(() => {
-    const full = `${title} | StorySpark AI`
+    const full = `${title} | Lernova AI`
     document.title = full
     setMeta('description', description)
     setMeta('og:title', full, 'property')

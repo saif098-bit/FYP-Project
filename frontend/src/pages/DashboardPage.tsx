@@ -18,7 +18,7 @@ import garden from '../assets/garden.webp'
 type State = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; data: StoryList; materials: HistoryItem[] }
 
 export default function DashboardPage() {
-  usePageMeta('Dashboard', 'Your StorySpark AI workspace.', true)
+  usePageMeta('Dashboard', 'Your Lernova AI workspace.', true)
   const { user } = useAuth()
   const errorMessage = useErrorMessage()
   const [state, setState] = useState<State>({ status: 'loading' })

@@ -1,5 +1,5 @@
 /** Pure helpers for the guided story experience and History. No React, no network: unit-tested in tests/. */
-import type { StoryContent } from '../types/library'
+import type { MediaRef, QuizActivity, StoryContent } from '../types/library'
 
 export type Step = 'curious' | 'watch' | 'quiz' | 'remember'
 
@@ -59,6 +59,21 @@ export function curiosityPrompt(title: string, content: StoryContent | null | un
   if (q && questionIsSafe(q, content?.final_answer)) return { text: q, fromStory: true }
   const t = title.trim().slice(0, 80)
   return { text: `What do you think will happen in \u201C${t}\u201D? Look at the picture and think about it.`, fromStory: false }
+}
+
+/** Choose a saved scene with a lesson cue when its activity references the same image. */
+export function selectSceneReplay(images: MediaRef[], activities: QuizActivity[]) {
+  for (const activity of activities) {
+    if (activity.kind !== 'branch' || activity.mode !== 'practice') continue
+    const image = images.find(asset => asset.index === activity.scene_number)
+    const cue = activity.hint.trim()
+    if (image && cue) return { image, cue }
+  }
+
+  const image = images.reduce<MediaRef | undefined>(
+    (first, asset) => !first || asset.index < first.index ? asset : first, undefined,
+  )
+  return image ? { image, cue: 'Look at what the characters are doing or holding. What does that tell you about this moment?' } : null
 }
 
 // ---------------------------------------------------------------- media addresses

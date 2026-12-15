@@ -24,7 +24,7 @@ def get_owned_story(db: Session, user: User, story_id: str, *, lock: bool = Fals
         sid = uuid.UUID(story_id)
     except ValueError:
         raise not_found
-    query = select(Story).where(Story.id == sid, Story.user_id == user.id)
+    query = select(Story).where(Story.id == sid, Story.user_id == user.id, Story.language == "en")
     story = db.scalar(query.with_for_update() if lock else query)
     if not story:
         raise not_found
@@ -37,16 +37,16 @@ def list_stories(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    total = db.scalar(select(func.count()).select_from(Story).where(Story.user_id == user.id)) or 0
+    total = db.scalar(select(func.count()).select_from(Story).where(Story.user_id == user.id, Story.language == "en")) or 0
     rows = db.scalars(
-        select(Story).where(Story.user_id == user.id).order_by(Story.updated_at.desc()).limit(limit)
+        select(Story).where(Story.user_id == user.id, Story.language == "en").order_by(Story.updated_at.desc()).limit(limit)
     ).all()
     return StoryListOut(items=[StoryOut.model_validate(r) for r in rows], total=total)
 
 
 @router.post("", response_model=StoryOut, status_code=201)
 def create_story(body: StoryIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    count = db.scalar(select(func.count()).select_from(Story).where(Story.user_id == user.id)) or 0
+    count = db.scalar(select(func.count()).select_from(Story).where(Story.user_id == user.id, Story.language == "en")) or 0
     if count >= MAX_STORIES_PER_USER:
         raise api_error(409, "story_limit", f"You can keep up to {MAX_STORIES_PER_USER} stories for now.")
     story = Story(
