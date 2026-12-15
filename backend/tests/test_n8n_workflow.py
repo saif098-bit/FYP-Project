@@ -4,7 +4,7 @@
 * Behaviour tests need Node.js (they run the REAL Code-node source and the REAL expressions of the workflow with a
   mocked n8n environment) against a small fake StorySpark server. The fake server is a MODEL of the callback API:
   it reuses the real token, file-sniffing and content-cleaning modules, but it is not FastAPI. They are skipped when
-  Node.js is missing. None of this proves behaviour inside a real n8n; see docs/N8N_SETUP.md for the manual run.
+  Node.js is missing. None of this proves behaviour inside a real n8n; see the project README for live integration testing.
 """
 import base64
 import json

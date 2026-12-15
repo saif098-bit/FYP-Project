@@ -11,7 +11,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from .database import Base
 from .models import utcnow
 
-# Pipeline stages reported by n8n, in display order (see docs/N8N_INTEGRATION_CONTRACT.md).
+# Pipeline stages reported by n8n, in display order.
 STAGES = ["planning", "script", "characters", "images", "narration", "comic", "video"]
 
 JOB_ACTIVE = ("dispatched", "running")

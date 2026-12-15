@@ -1,7 +1,7 @@
 """Pure rules for job state (standard library only)."""
 from datetime import datetime, timedelta
 
-# Story.status mirrors the job (docs/N8N_INTEGRATION_CONTRACT.md section 2).
+# Story.status mirrors the generation job state.
 STORY_STATUS_FOR_JOB = {
     "queued": "queued",
     "dispatched": "queued",  # accepted by n8n but nothing reported yet

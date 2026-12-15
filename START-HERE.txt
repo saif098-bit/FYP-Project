@@ -1,4 +1,0 @@
-Open this folder in VS Code. Start Docker Desktop. In PowerShell run:
-powershell -ExecutionPolicy Bypass -File .\Start-StorySpark.ps1
-Website: http://127.0.0.1:8000/
-Veloura: http://127.0.0.1:5678/

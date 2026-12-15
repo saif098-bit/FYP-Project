@@ -1,6 +1,0 @@
-Veloura backend release candidate
-Configure .env and backend/.env from the examples. The included compose file provides PostgreSQL. Install backend requirements and run uvicorn app.main:app from backend. Build the video-service Dockerfile for the renderer.
-Import n8n/veloura.storyspark.json into dedicated n8n. Bind the webhook, failure callback, Cloudflare and Groq credentials. Supply GROQ_API_KEY to the trusted Code-node runtime. Verify Cloudflare account endpoints, Render Video URL, Piper URL and SS Report Failure URL. Select the imported workflow as its own error workflow and publish.
-Run python -m unittest discover -s tests -t . from backend. Full fresh provider-backed generation and visual acceptance pending.
-
-Visual acceptance: all scene images must pass automated review before rendering. Exhausted redraws or unavailable review fail the job. Location designs are story-specific.

@@ -1,41 +1,293 @@
-# Learn Through Innovation AI — Frontend Phase 1 (Authentication)
+# Lernova AI
 
-React + Vite + TypeScript frontend → FastAPI backend → PostgreSQL (Docker). Email OTP via Gmail SMTP.
+Lernova AI is a web application for creating illustrated, narrated learning stories for children. A learner or parent can set a topic, age group, learning objectives, and optional preferences; the application saves the story request, runs a generation workflow, and presents completed story materials in a guided learning experience.
 
-## Run locally (Windows, PowerShell)
+The user-facing brand is **Lernova AI**. Existing service, workflow, and directory names still include **StorySpark** and **Veloura**.
 
-### 1. Database
-```powershell
-copy .env.example .env          # set POSTGRES_PASSWORD (letters+digits only, no @ : / #)
-docker compose up -d
+> Story generation depends on configured n8n credentials and external AI providers. The source includes the workflow and local media services, but those third-party calls are not a self-contained offline feature.
+
+## Features
+
+- Email-verified learner accounts, sign-in, password reset, and private story ownership.
+- Story drafts with topic, age group (`5-7` or `7-11`), learning objectives, and optional notes.
+- AI-assisted story idea and story-direction suggestions.
+- Asynchronous story generation with reported stages, retryable failures, and a per-user daily limit.
+- Generated character and scene illustrations, comic pages, narration, a motion-comic MP4, and story quiz activities.
+- A guided experience with curiosity, story, and review activities; learner responses and assessment evidence are saved.
+- History, learner progress, authenticated media streaming, and a PDF of story pages.
+- Administrator sign-in with an additional email code, account/story/generation management, analytics, system status, and audit history.
+
+## Technology
+
+| Area | Technologies |
+|---|---|
+| Web client | React 18, TypeScript, Vite, React Router, Framer Motion |
+| API | Python 3.13, FastAPI, Pydantic, SQLAlchemy |
+| Database | PostgreSQL 16, psycopg2 |
+| Authentication | bcrypt password hashes, PyJWT signed sessions, email OTP, HTTP-only cookies |
+| Workflow orchestration | n8n 2.27.5, custom n8n nodes and operations, external task runner |
+| Image generation | Cloudflare Workers AI image endpoints using Black Forest Labs FLUX models |
+| Language and vision models | Groq Chat Completions and NVIDIA NIM endpoints, selected by workflow branches |
+| Narration | Local Piper TTS service and ONNX voice files |
+| Video assembly | Python, Pillow, NumPy, FFmpeg; optional Rhubarb lip-sync and local shot-selection model |
+| Runtime | Docker Compose; Vite development server for frontend development |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser[Browser]
+    SPA[React application]
+    API[FastAPI]
+    DB[(PostgreSQL)]
+    N8N[n8n workflow]
+    Groq[Groq API]
+    NVIDIA[NVIDIA NIM]
+    CF[Cloudflare image API]
+    Piper[Piper narration service]
+    Renderer[Motion-comic renderer]
+    Media[(Media storage)]
+
+    Browser --> SPA
+    SPA -->|same-origin API; session cookie and CSRF header| API
+    API --> DB
+    API -->|enqueue generation| N8N
+    N8N --> Groq
+    N8N --> NVIDIA
+    N8N --> CF
+    N8N --> Piper
+    N8N --> Renderer
+    N8N -->|signed progress, asset, completion callbacks| API
+    API --> DB
+    API --> Media
+    SPA -->|authenticated media and PDF requests| API
 ```
 
-### 2. Backend
-```powershell
-cd backend
-python -m venv .venv            # Python 3.11–3.13
-.venv\Scripts\activate
-pip install -r requirements.txt
-copy .env.example .env
-python -c "import secrets; print(secrets.token_urlsafe(48))"   # paste result as SECRET_KEY
-```
-Edit `backend/.env`: same DB password as the root `.env`, your Gmail address, and the 16-character Google App Password (no spaces) as `SMTP_PASSWORD`.
-```powershell
-uvicorn app.main:app --reload --port 8000
-```
-Check http://127.0.0.1:8000/api/health and the API docs at http://127.0.0.1:8000/docs.
+In the full Docker deployment, the `web` container serves the Vite build and FastAPI on port `8000`. The browser never calls n8n directly. FastAPI owns user authentication, story records, generation-job state, callback validation, media access control, and persistence.
 
-### 3. Frontend
+The primary services in `docker-compose.yml` are:
+
+| Compose service | Responsibility |
+|---|---|
+| `db` | PostgreSQL; host port `5433`, container port `5432` |
+| `init` | Imports the workflow and encrypted n8n credentials on first initialization |
+| `n8n` | Executes `n8n/veloura.storyspark.json`; host port `5678` |
+| `runner` | External n8n task runner with the custom `sharp` image tooling |
+| `voices` / `piper` | Downloads voice files into a named volume and synthesizes narration |
+| `veloura-renderer-main` | Renders motion-comic MP4 files |
+| `web` | Serves the built frontend and FastAPI; host port `8000` |
+
+Docker Compose persists database, media, n8n, renderer, and voice data in named volumes. The database volume is named `storyspark-recovery_database`; the app's media volume is separate. `docker compose down` preserves named volumes. **Do not use `docker compose down -v` if you need to keep data.**
+
+## Generation workflow and AI engines
+
+The n8n workflow is the generation orchestrator. FastAPI creates a job and calls the active production webhook. n8n reports stage progress and uploads media back to authenticated FastAPI callback endpoints. The job state and story content are stored in PostgreSQL; media bytes are stored under the configured media root.
+
+```mermaid
+sequenceDiagram
+    participant UI as React client
+    participant API as FastAPI
+    participant DB as PostgreSQL
+    participant WF as n8n workflow
+    participant Providers as AI/TTS providers
+    participant Render as Video renderer
+
+    UI->>API: POST /api/stories/{id}/generate
+    API->>DB: Save queued generation job
+    API->>WF: POST production webhook
+    WF->>API: Progress callbacks
+    WF->>Providers: Story, character, image, and review requests
+    WF->>Providers: Piper scene narration requests
+    WF->>Render: Render supplied artwork and audio
+    WF->>API: Upload scene/comic images and MP4
+    WF->>API: Complete job with story content and quiz
+    API->>DB: Persist job, events, and asset metadata
+    UI->>API: Read status, experience, and protected media
+```
+
+The workflow reports `planning`, `script`, `characters`, `images`, `narration`, `comic`, and `video` stages. It includes story planning, character references, scene planning and illustration, visual checks/recovery, comic layout, quiz assembly/validation, Piper audio, opening pages, and video assembly. Exact branch order and model selection are encoded in the workflow export.
+
+| Engine/model | Implemented responsibility |
+|---|---|
+| Groq Chat Completions (`https://api.groq.com/openai/v1/chat/completions`) | Story planning and structured language tasks in n8n; the backend also uses Groq for story ideas and directions. The configured backend default is `openai/gpt-oss-20b`; the workflow's default chat-model expression uses `openai/gpt-oss-120b`. |
+| Groq workflow model routes | Workflow recovery/selection code includes `openai/gpt-oss-20b`, `meta-llama/llama-4-scout-17b-16e-instruct`, `llama-3.3-70b-versatile`, and `qwen/qwen3.8-27b`. These are branch-dependent choices, not a claim that every generation calls every model. |
+| NVIDIA NIM (`https://integrate.api.nvidia.com`) / GLM | The workflow contains a GLM planning route (`glm-5.3-flash`) and a vision-audit route. Vision-audit code includes candidate IDs from NVIDIA, Meta, and Google; model selection is workflow-controlled. |
+| Cloudflare Workers AI (`https://api.cloudflare.com`): `black-forest-labs/flux-1-schnell` | Character-reference image generation. |
+| Cloudflare Workers AI: `black-forest-labs/flux-2-klein-4b` | Adventure, scene, and final-scene image generation/recovery. |
+| Piper (`piper` service; `/synthesize`, `/synthesize_scene`) | Local text-to-speech. The default voice is `en_US-lessac-medium`; the voice manifest also includes `en_GB-alan-medium`, `en_US-amy-medium`, `en_US-hfc_female-medium`, `en_US-lessac-high`, `en_US-ryan-high`, and `en_US-ryan-medium`. |
+| FFmpeg, Pillow, NumPy | Compose supplied illustrations and Piper narration into H.264/AAC motion-comic MP4 output. This renderer is not a generative video model. |
+| Renderer (`veloura-renderer-main`, `/render`) | Builds an MP4 from the generated panels, narration, captions, and transitions. `GET /health` reports renderer availability. |
+| Rhubarb and local shot model | Optional facial animation for eligible illustrated faces and optional local shot direction. The renderer's default shot-direction mode is `legacy`; the local selector reads `video-service/shot-model.json`. |
+
+The workflow's visual-audit code contains additional NVIDIA/Meta/Google candidate model IDs. They are selected by workflow logic and are not all guaranteed to be invoked on a given run. Provider credentials are configured in n8n; the backend's `GROQ_API_KEY` is used for the separate story-idea/direction endpoints.
+
+The candidate identifiers present in the workflow's visual-audit request code are `nvidia/llama-3.1-nemotron-nano-vl-8b-v1`, `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`, `nvidia/nemotron-3.5-super-vl-120b-a12b`, `meta/llama-3.2-11b-vision-instruct`, `meta/llama-3.2-90b-vision-instruct`, `meta/llama-4-maverick-17b-128e-instruct`, `meta/llama-4-scout-17b-16e-instruct`, `google/gemma-4-31b-it`, `google/diffusiongemma-26b-a4b-it`, and `meta/muse-glimmer-30b`. These are candidate IDs in the visual-audit code, not a promise that every model is enabled or called for every story.
+
+## User experience and data flow
+
+1. A signed-in user creates or edits a story draft.
+2. FastAPI validates ownership and input, creates a generation job, and dispatches it to n8n. The default queue concurrency is one job; the default limit is ten new jobs per user per rolling 24-hour period.
+3. n8n sends signed progress callbacks, uploads typed media, then completes or fails the job.
+4. FastAPI stores story text, objectives, characters, scenes, quiz data, job events, and asset metadata in PostgreSQL. Uploaded media files are stored under `MEDIA_DIR`.
+5. The learner opens the guided story experience, views authenticated media, and can record quiz/activity responses and assessment checkpoints.
+
+Media paths are never provided by the browser. The API checks the signed-in user's ownership before serving the latest completed job's images, video, or PDF. The PDF contains story comic pages. Deleting a story removes its database records; the current implementation does not automatically remove orphaned media files.
+
+### Database entities
+
+| Table | Stored data |
+|---|---|
+| `users` | Account, password hash, verification, role, activation, session version, and login metadata |
+| `otp_codes` | Purpose-bound, expiring email codes stored as HMAC hashes |
+| `stories` | User-owned story input, objectives, language, and lifecycle status |
+| `generation_jobs` | Job state, attempt, input snapshot, result content, reported stage, and failure summary |
+| `generation_job_events` | Append-only n8n progress events |
+| `story_assets` | Asset owner, kind/index, content type, size, and relative file path |
+| `activity_results` | Learner activity outcomes |
+| `assessment_evidence` | Versioned pre/post/delayed assessment response evidence |
+| `admin_audit` | Administrator account/status actions |
+| `admin_account_notifications` | Account-change email notification delivery/outbox state |
+
+Relationships: a user owns stories and generation jobs; a story has generation jobs, activity results, and assessment evidence; each generation job has progress events and media assets. Admin audit rows may refer to actor and target users. The JSON result field stores the validated generated story content alongside job metadata.
+
+The application creates SQLAlchemy metadata at startup and applies additive compatibility updates for the story language and administrator columns/constraints. No Alembic migration workflow is present.
+
+## Authentication and administration
+
+- Registration, email verification, and password reset use purpose-specific email codes. Regular learner sign-in uses email and password; administrator sign-in adds a separate email code.
+- Passwords use bcrypt hashes; the browser session is a signed JWT in an HTTP-only cookie. Browser-originated non-GET API requests require the `X-Requested-With: StorySpark` CSRF header; n8n callbacks use server-to-server secrets instead.
+- Admin sign-in requires the account password and an additional email code. Admin routes recheck the current role and session verification.
+- There is no default administrator. A server operator can authorize a verified account or create/invite an admin with `backend/app/tools_admin.py`. SMTP must be configured for invitation and admin sign-in codes.
+
+From `backend/` with its environment configured and the database reachable, `..\.venv\Scripts\python.exe -m app.tools_admin admin@example.com` promotes an existing verified account. Add `--invite` to create an administrator account whose owner sets a password through the reset flow.
+
+## API structure
+
+All browser/API paths use the `/api` prefix. Story and media reads are authenticated and owner-scoped.
+
+| Area | Routes |
+|---|---|
+| Health | `GET /api/health` |
+| Authentication | `/api/auth/register`, `/api/auth/verify-email`, `/api/auth/resend-verification`, `/api/auth/login`, `/api/auth/me`, `/api/auth/logout`, `/api/auth/forgot-password`, `/api/auth/verify-reset-code`, `/api/auth/reset-password`, `/api/auth/admin/resend`, `/api/auth/admin/verify`, `/api/auth/admin/password` |
+| Stories | `GET/POST /api/stories`; `GET/PUT/DELETE /api/stories/{story_id}` |
+| Suggestions | `POST /api/story-ideas`; `POST /api/story-directions` |
+| Generation | `GET /api/stories/{story_id}/generation`; `POST /api/stories/{story_id}/generate` |
+| History and experience | `GET /api/history`; `GET /api/stories/{story_id}/experience`; `GET /api/stories/{story_id}/media/{kind}`; `GET /api/stories/{story_id}/comic.pdf` |
+| Learning records | `POST /api/stories/{story_id}/activity-results`; `POST /api/stories/{story_id}/assessment-checkpoints`; `GET /api/learner-progress` |
+| n8n callbacks | `POST /api/internal/n8n/jobs/{job_id}/progress`; `PUT /api/internal/n8n/jobs/{job_id}/assets/{kind}`; `POST /api/internal/n8n/jobs/{job_id}/complete`; `POST /api/internal/n8n/jobs/{job_id}/fail`; `POST /api/internal/n8n/executions/fail` |
+| Admin portal | `/api/admin/overview`, `/api/admin/notifications`, `/api/admin/users`, `/api/admin/users/{user_id}`, `/api/admin/users/{user_id}/password`, `/api/admin/users/{user_id}/status`, `/api/admin/stories`, `/api/admin/stories/{story_id}`, `/api/admin/stories/{story_id}/media/{kind}`, `/api/admin/generations`, `/api/admin/generations/{job_id}`, `/api/admin/analytics`, `/api/admin/system`, and `/api/admin/logs` |
+
+Interactive API documentation is available at `/docs` when the FastAPI application is running.
+
+## Configuration
+
+Copy the templates, then replace placeholders with your own values. Do not commit `.env` files or credential values.
+
+| File | Purpose and important variables |
+|---|---|
+| Root `.env` | Docker Compose: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `SECRET_KEY`, `N8N_ENCRYPTION_KEY`, `VELOURA_ENCRYPTED_CREDENTIALS`, `RUNNER_TOKEN`, `N8N_CALLBACK_SECRET`, `N8N_WEBHOOK_SECRET`, `CF_ACCOUNT_*`, SMTP settings, `GROQ_API_KEY`, and `STORY_IDEAS_MODEL`. |
+| `backend/.env` | Local FastAPI run: `DATABASE_URL`, `SECRET_KEY`, `FRONTEND_ORIGIN`, cookie settings, SMTP settings, `N8N_WEBHOOK_URL`, `N8N_WEBHOOK_SECRET`, `N8N_CALLBACK_SECRET`, `N8N_CALLBACK_BASE_URL`, `MEDIA_DIR`, and optional generation limits. |
+| `frontend/.env` | Vite API base URL (`VITE_API_BASE_URL`, normally `/api`). |
+
+Important details:
+
+- Generate independent random values for `SECRET_KEY`, `N8N_ENCRYPTION_KEY`, `RUNNER_TOKEN`, `N8N_CALLBACK_SECRET`, and `N8N_WEBHOOK_SECRET`. `SECRET_KEY` and callback secret must be at least 32 characters; the webhook secret must be at least 16 characters.
+- Keep the n8n encryption key stable: n8n uses it to decrypt its credential records. Use a long random value (32 or more characters) for it and for the runner token.
+- Authentication tuning variables include `COOKIE_NAME`, `COOKIE_SECURE`, `COOKIE_SAMESITE`, `ACCESS_TOKEN_HOURS`, `REMEMBER_DAYS`, `OTP_TTL_MINUTES`, `OTP_MAX_ATTEMPTS`, `OTP_RESEND_COOLDOWN_SECONDS`, and `OTP_MAX_SENDS_PER_HOUR`.
+- Generation tuning variables include `GENERATION_MAX_CONCURRENT` (default `1`), `GENERATION_MAX_PER_DAY` (`10`), `DISPATCH_TIMEOUT_SECONDS` (`15`), `STALE_DISPATCHED_MINUTES` (`10`), `STALE_RUNNING_MINUTES` (`45`), `SWEEPER_INTERVAL_SECONDS` (`30`), `MEDIA_DIR` (`media`), `MAX_IMAGE_MB` (`10`), `MAX_VIDEO_MB` (`300`), and `MAX_COMIC_PAGES` (`40`). `ASSESSMENT_DELAY_HOURS` defaults to `24`.
+- `VELOURA_ENCRYPTED_CREDENTIALS` must be a Base64-encoded JSON array of n8n encrypted credential records compatible with the configured n8n encryption key. The template is only a placeholder; no usable credential bundle is included.
+- The three Cloudflare `CF_ACCOUNT_*` values named in `docker-compose.yml` must match their workflow placeholders and be 32-character hexadecimal account IDs.
+- SMTP is required for registration, password reset, admin login, and account notifications. A missing SMTP configuration leaves those email-dependent operations unavailable.
+- For local backend development, set `N8N_WEBHOOK_URL` to the active n8n production webhook, typically `http://localhost:5678/webhook/storyspark-generate`, and set `N8N_CALLBACK_BASE_URL` to an address reachable from the Docker containers, typically `http://host.docker.internal:8000`.
+- For the all-Docker deployment, Compose sets the internal callback and webhook addresses automatically. `MEDIA_DIR` defaults to `backend/media` for a local backend; the `web` container uses its named media volume.
+- Optional Piper tuning includes `VOICE_DIR`, `DEFAULT_VOICE`, `PREFER_HIGH_QUALITY`, `NORMALIZE_LOUDNESS`, `TARGET_RMS`, `MAX_GAIN_DB`, `SOFT_LIMIT`, `PAD_START_SECONDS`, `PAD_END_SECONDS`, `GAP_BETWEEN_SEGMENTS_SECONDS`, `DEFAULT_SENTENCE_SILENCE`, and `FADE_SECONDS`. Renderer paths can be set with `ASSETS_DIR`, `OUTPUT_DIR`, and `MUSIC_DIR`. The services provide defaults; inspect their service modules before overriding them.
+
+## Run the application
+
+### Full Docker deployment
+
+1. Install Docker Desktop with Docker Compose support.
+2. If `.env` does not already exist, copy `.env.example` to `.env`. Replace all required placeholders and configure the encrypted n8n credentials and provider account values above.
+3. Build and start the full stack from the repository root:
+
 ```powershell
-cd frontend
-npm install
-copy .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+docker compose up -d --build
+```
+
+4. Open `http://127.0.0.1:8000`. The n8n editor is at `http://127.0.0.1:5678`.
+
+The first start builds the services, downloads configured Piper voice files, and imports the workflow/credentials into the n8n volume. This requires network access. The workflow must be active in n8n for generation requests to dispatch. The first-run credential and account placeholders must be replaced with real configuration before the `init` service can import the workflow credentials.
+
+### Local development
+
+Use the Compose services for PostgreSQL and generation dependencies, then run FastAPI and Vite locally. Configure the root and backend environment files as described above.
+
+```powershell
+# Repository root
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+if (-not (Test-Path backend\.env)) { Copy-Item backend\.env.example backend\.env }
+docker compose up -d db n8n runner piper veloura-renderer-main
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt -r video-service\requirements.txt
+
+# Backend (in a second PowerShell window)
+Set-Location backend
+..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+# Frontend (in another PowerShell window)
+Set-Location frontend
+npm ci
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 npm run dev
 ```
-Open http://localhost:5173
 
-## Verify data landed in PostgreSQL
+Set `FRONTEND_ORIGIN=http://localhost:5173` in `backend/.env` for Vite development. The Vite server proxies `/api` to FastAPI.
+
+`Start-StorySpark.ps1` starts the Compose dependencies and runs `website:app` locally on port `8000`; build the frontend first with `npm ci` and `npm run build`. Do not run that launcher alongside the full Compose `web` service because both use port `8000`.
+
+## Tests and verification
+
+Run commands from the indicated directories:
+
 ```powershell
-docker exec -it storyspark-db psql -U storyspark -d storyspark -c "select email, is_verified, left(password_hash,7) as hash_prefix from users;"
+# frontend/
+npm ci
+npm test
+npm run build
+
+# backend/
+..\.venv\Scripts\python.exe -m unittest discover -s tests -t . -v
+
+# video-service/ (uses the backend/project Python environment)
+..\.venv\Scripts\python.exe -m unittest discover -s . -p "test_*.py" -v
+
+# repository root: validates Compose interpolation using the safe template
+docker compose --env-file .env.example config --quiet
 ```
-`hash_prefix` should start with `$2b$` (bcrypt). OTP table stores only HMAC hashes.
+
+Unit tests and configuration validation do not prove that live Groq, NVIDIA, Cloudflare, SMTP, n8n, PostgreSQL, Piper voice downloads, or MP4 rendering work with your credentials and network. Test those integrations in an appropriately configured environment.
+
+## Example media
+
+These are sample story assets included with the frontend, not screenshots of a running deployment. No captured UI screenshots are tracked in the project:
+
+![Sample story illustration](frontend/src/assets/garden.webp)
+
+![Sample comic page](frontend/src/assets/lesson-comic.webp)
+
+- [Sample motion-comic video (`WebM`)](frontend/src/assets/sample.webm)
+
+## Data safety
+
+Back up the PostgreSQL database **and** the media volume; database asset records alone do not contain the media bytes. Keep the `storyspark-recovery_database` volume and the Compose media volume when recreating containers. Protect `.env` files and n8n credential material, and never publish live provider keys.
+
+For a PostgreSQL dump from PowerShell, with the Compose database running:
+
+```powershell
+docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc -f /tmp/learnova.dump'
+docker compose cp db:/tmp/learnova.dump .\learnova.dump
+docker compose exec -T db rm -f /tmp/learnova.dump
+```
+
+Also archive the Compose media volume (`storyspark-recovery_media`) or, in local-backend mode, the configured `MEDIA_DIR`. Keep both backup parts off the host that runs the app. Before restoring, use an empty/test environment and verify the database dump and media files together.

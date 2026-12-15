@@ -1,6 +1,6 @@
 """Job creation, queueing, dispatch to n8n and stale-job handling (the database side of Phase 2).
 
-Rules (docs/N8N_INTEGRATION_CONTRACT.md section 9):
+Dispatch, concurrency, and stale-job handling follow the project generation workflow policy:
 - Accepting a request and running it are separate: the request creates a `queued` job; dispatch_pending() starts jobs
   while fewer than GENERATION_MAX_CONCURRENT are running in n8n.
 - One active job per user, one active job per story, a daily cap per user.
