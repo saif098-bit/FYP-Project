@@ -1,5 +1,5 @@
 name: Lernova cumulative checks
-run-name: "Phase 09 · Integration"
+run-name: "Phase 10 · Testing"
 on:
   push:
     branches: ['phase-*']
@@ -83,4 +83,37 @@ jobs:
         run: |
           PYTHONPATH="$PWD" python ../checks/story_roundtrip.py
           python -m unittest tests.test_n8n_workflow -v
+      - name: 10 · Compose validation and mobile story studio in Chrome
+        run: |
+          docker compose --env-file .env.example config --quiet
+          npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund --ignore-scripts playwright-core@1.66.1
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          node frontend/node_modules/vite/bin/vite.js preview frontend --host 127.0.0.1 --port 4197 --strictPort &
+          preview=$!
+          trap 'kill "$preview" 2>/dev/null || true' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:4197/ -o /dev/null
+          node checks/story_browser.cjs
+      - name: Publish ordered phase results
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'REPORT'
+          ## Lernova · Phases 01–10
 
+          **10 of 10 checks passed** in this cumulative run. Select a phase to view its branch or the runs link to see its check history.
+
+          | Phase | Check | Result | Run history |
+          | :---: | --- | --- | --- |
+          | **01** | [Source hygiene and project structure](https://github.com/saif098-bit/FYP-Project/tree/phase-01-foundation) | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-01-foundation) |
+          | **02** | [PostgreSQL schema and ownership](https://github.com/saif098-bit/FYP-Project/tree/phase-02-database) | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-02-database) |
+          | **03** | [Authentication and email composition](https://github.com/saif098-bit/FYP-Project/tree/phase-03-authentication) | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-03-authentication) |
+          | **04** | [FastAPI routes and dispatch policy](https://github.com/saif098-bit/FYP-Project/tree/phase-04-backend-api) | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-04-backend-api) |
+          | **05** | [Learner interface and production build](https://github.com/saif098-bit/FYP-Project/tree/phase-05-frontend) | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-05-frontend) |
+          | **06** | [Veloura v16.3 and comic cropping](https://github.com/saif098-bit/FYP-Project/tree/phase-06-ai-workflow) | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-06-ai-workflow) |
+          | **07** | [Camera, animation and MP4 round trip](https://github.com/saif098-bit/FYP-Project/tree/phase-07-media-engine) | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-07-media-engine) |
+          | **08** | [Admin portal HTTP tests](https://github.com/saif098-bit/FYP-Project/tree/phase-08-admin-portal) | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-08-admin-portal) |
+          | **09** | [Website, API, database and callback integration](https://github.com/saif098-bit/FYP-Project/tree/phase-09-integration) | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-09-integration) |
+          | **10** | [Compose validation and mobile story studio in Chrome](https://github.com/saif098-bit/FYP-Project/tree/phase-10-testing) | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-10-testing) |
+
+          [Testing details](https://github.com/saif098-bit/FYP-Project/blob/phase-10-testing/MILESTONES.md) · [Project overview](https://github.com/saif098-bit/FYP-Project/tree/phase-10-testing)
+
+          AI suggestions, email delivery and workflow callbacks use test fixtures. The media test encodes and decodes a synthetic MP4.
+          REPORT

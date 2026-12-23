@@ -40,3 +40,7 @@ Run the admin suite on a loopback server with an isolated PostgreSQL schema and 
 
 Serve the built site in FastAPI TestClient, sign in as two synthetic readers and verify draft ownership, persistence and deletion. Separately run the legacy n8n code-node harness against a simulated callback server.
 
+### 10 · Document the review path and verify the mobile story editor in Chrome
+
+Validate the Compose configuration with placeholder values only. Launch the frontend preview in a temporary process and drive the mobile editor from a suggested title to an edited story brief with plot and setting. Only mocked suggestion requests are allowed. No deployment or provider calls.
+

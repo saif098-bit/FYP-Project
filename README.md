@@ -6,6 +6,42 @@ The user-facing brand is **Lernova AI**. Existing service, workflow, and directo
 
 > Story generation depends on configured n8n credentials and external AI providers. The source includes the workflow and local media services, but those third-party calls are not a self-contained offline feature.
 
+## Review the project
+
+**[View phases 01–10 in order](#phases-0110)** · [Latest cumulative checks](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-10-testing)
+
+[![Cumulative CI](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml/badge.svg?branch=phase-10-testing)](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml)
+
+![Lernova home page with an illustrated storybook](docs/screens/Lernova.jpg)
+
+| Story studio | Administration |
+| --- | --- |
+| ![Four-step story editor](docs/screens/Story-studio.jpg) | ![Admin overview using synthetic data](docs/screens/Admin-overview.jpg) |
+
+These previews use sample data. The ten branches below are cumulative verification milestones built on the already existing application. Open a branch to inspect its code or select **Runs** to check the latest result for its commit. [Detailed test scope](MILESTONES.md)
+
+### Phases 01–10
+
+| Branch | Added coverage | GitHub Actions |
+| --- | --- | --- |
+| [phase-01-foundation](https://github.com/saif098-bit/FYP-Project/tree/phase-01-foundation) | Source and configuration hygiene | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-01-foundation) |
+| [phase-02-database](https://github.com/saif098-bit/FYP-Project/tree/phase-02-database) | PostgreSQL schema and foreign keys | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-02-database) |
+| [phase-03-authentication](https://github.com/saif098-bit/FYP-Project/tree/phase-03-authentication) | Session tokens, passwords and branded email | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-03-authentication) |
+| [phase-04-backend-api](https://github.com/saif098-bit/FYP-Project/tree/phase-04-backend-api) | FastAPI, validation, dispatch and quizzes | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-04-backend-api) |
+| [phase-05-frontend](https://github.com/saif098-bit/FYP-Project/tree/phase-05-frontend) | Learner UI, TypeScript and production build | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-05-frontend) |
+| [phase-06-ai-workflow](https://github.com/saif098-bit/FYP-Project/tree/phase-06-ai-workflow) | Veloura v16.3 and comic layout | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-06-ai-workflow) |
+| [phase-07-media-engine](https://github.com/saif098-bit/FYP-Project/tree/phase-07-media-engine) | Motion tests and a real FFmpeg render | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-07-media-engine) |
+| [phase-08-admin-portal](https://github.com/saif098-bit/FYP-Project/tree/phase-08-admin-portal) | Administrator HTTP flows and permissions | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-08-admin-portal) |
+| [phase-09-integration](https://github.com/saif098-bit/FYP-Project/tree/phase-09-integration) | Private drafts across sessions and simulated callbacks | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-09-integration) |
+| [phase-10-testing](https://github.com/saif098-bit/FYP-Project/tree/phase-10-testing) | Mobile Chrome story editor and Compose configuration | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-10-testing) |
+
+### What the checks demonstrate
+
+- Real services in CI include a disposable PostgreSQL 16 database, FastAPI, a local admin HTTP server, Chromium-based Chrome and FFmpeg. The media fixture uses a synthetic image and tone.
+- Email delivery, AI suggestions and n8n callbacks use test doubles. CI does not run external AI providers, live Piper voices, or a production n8n instance. No production data or deployment credentials are needed.
+- The **v16.3** review template is [here](n8n/veloura-v16.3.template.json). It contains embedded SenseNova and Groq gateways. Rebind the credentials and replace the Cloudflare account placeholders in an isolated instance before use. The template validates the local callback host. Review that restriction before moving the web service.
+- The original Compose recovery configuration and the legacy workflow harness below still refer to `veloura.storyspark.json`. They do not install v16.3. CI validates Compose syntax only. It never starts that stack or publishes workflows.
+
 ## Features
 
 - Email-verified learner accounts, sign-in, password reset, and private story ownership.
