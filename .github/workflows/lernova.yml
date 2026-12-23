@@ -60,4 +60,8 @@ jobs:
           npm run build
           test -s dist/lernova.svg
           test -s dist/nunito.woff2
+      - name: 06 · Veloura v16.3 and comic cropping
+        run: |
+          node checks/workflow.cjs
+          node n8n/check-comic-crops.cjs
 
