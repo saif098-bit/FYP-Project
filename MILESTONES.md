@@ -12,3 +12,7 @@ Check project entry points, JSON syntax, excluded runtime files and common crede
 
 Create the schema in a disposable PostgreSQL service. Save one synthetic story, check its owner, verify the foreign key rejects an unknown owner, and roll back.
 
+### 03 · Check authentication and package the branded email templates
+
+Verify password and OTP handling, token purpose and expiry, and inline branding with mocked SMTP. No email leaves CI.
+
