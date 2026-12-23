@@ -70,4 +70,11 @@ jobs:
           command -v ffmpeg && command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
           python -m unittest discover -s video-service -v
           python checks/render_check.py
+      - name: 08 · Admin portal HTTP tests
+        working-directory: backend
+        run: |
+          mkdir -p ../qa-media
+          printf 'DATABASE_URL=%s\n' "$DATABASE_URL" > "$RUNNER_TEMP/portal.env"
+          export STORYSPARK_TEST_PASSWORD="Portal-QA-$(openssl rand -hex 12)"
+          python tests/admin_portal_http.py "$RUNNER_TEMP/portal.env"
 

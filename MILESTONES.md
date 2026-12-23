@@ -32,3 +32,7 @@ Check the v16.3 graph, seven model gateways, input limits and image selection us
 
 Run camera and facial animation tests. Feed a generated panel and test tone to the actual renderer and decode H.264 video and AAC audio with FFmpeg. This checks media processing without live narration or user content.
 
+### 08 · Exercise the redesigned administration portal over HTTP
+
+Run the admin suite on a loopback server with an isolated PostgreSQL schema and a simulated email inbox. Check role boundaries, admin verification, account notifications, metrics and access to fixture media.
+
