@@ -1,5 +1,5 @@
 name: Lernova cumulative checks
-run-name: "Phase 03 · Authentication"
+run-name: "Phase 04 · Backend API"
 on:
   push:
     branches: ['phase-*']
@@ -43,4 +43,9 @@ jobs:
         run: |
           python ../checks/auth_check.py
           python -m unittest tests.test_admin_account_email -v
+      - name: 04 · FastAPI routes and dispatch policy
+        working-directory: backend
+        run: |
+          python ../checks/api_check.py
+          python -m unittest tests.test_dispatch_policy tests.test_pure_helpers tests.test_story_quiz -v
 

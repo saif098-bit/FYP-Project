@@ -16,3 +16,7 @@ Create the schema in a disposable PostgreSQL service. Save one synthetic story, 
 
 Verify password and OTP handling, token purpose and expiry, and inline branding with mocked SMTP. No email leaves CI.
 
+### 04 · Exercise FastAPI contracts and learning content validation
+
+Start the FastAPI lifespan against CI PostgreSQL. Check health, session requirements, CSRF and validation errors, idea and direction endpoints, dispatch rules, PDF helpers and quizzes.
+
