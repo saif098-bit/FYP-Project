@@ -40,11 +40,11 @@ function Layout() {
   const [signOutError, setSignOutError] = useState(false)
   const { pathname } = useLocation()
   const current = navigation.find(([, path]) => path === pathname.split('/')[2]) ?? navigation[0]
-  usePageMeta(`${current[0]} | Administration`, 'Lernova AI administration workspace')
+  usePageMeta(`${current[0]} | Administration`, 'Lernova AI administration workspace', true)
   const main = useRef<HTMLElement>(null)
   const navigate = useNavigate()
   const notifications = useAdminData<Notifications>('/notifications')
-  useEffect(() => { setMenu(false); main.current?.focus() }, [pathname])
+  useEffect(() => { setMenu(false); main.current?.focus({ preventScroll: true }); window.scrollTo(0, 0) }, [pathname])
   const signOut = async () => {
     try { await logout(); navigate('/admin/sign-in', { replace: true }) }
     catch { setSignOutError(true) }
@@ -58,8 +58,8 @@ function Layout() {
       <Link className="adm-workspace" to="/dashboard"><Icon name="arrow-left" size={17} /> Lernova AI workspace</Link>
     </aside>
     <div className="adm-body"><header className="adm-top"><div className="adm-top-start">
-      <Button className="adm-menu" variant="secondary" aria-expanded={menu} aria-controls="admin-navigation" onClick={() => setMenu(value => !value)}>Menu</Button>
-      <span>{current[0]}</span></div>
+      <Button className="adm-menu" variant="secondary" aria-expanded={menu} aria-controls="admin-navigation" aria-label={menu ? "Close administration menu" : "Open administration menu"} onClick={() => setMenu(value => !value)}>Menu</Button>
+      <span><span className="admin-path">Admin portal ─ </span>{current[0]}</span></div>
       <div className="adm-top-end"><details className="adm-popover" onToggle={event => { if (event.currentTarget.open) notifications.refresh() }}>
         <summary aria-label="Notifications"><Icon name="alert" size={19} />{Boolean(notifications.data?.count) && <span className="adm-notice-count">{Math.min(notifications.data!.count, 99)}</span>}</summary>
         <div className="adm-popover-content"><h2>Generation notifications</h2><p>Failed requests in the last seven days</p>

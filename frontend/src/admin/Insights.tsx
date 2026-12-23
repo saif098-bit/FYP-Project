@@ -24,7 +24,7 @@ export function OverviewPage() {
   return <><Title name="Overview" detail="Track enrollment, learning content, and generation activity." actions={<label className="adm-select-inline">Trend period
     <select value={days} onChange={event => setDays(Number(event.target.value))}>{periods.map(period => <option key={period} value={period}>Last {period} days</option>)}</select></label>} />
     <State {...result} retry={result.refresh}>{result.data && <>
-      <div className="adm-metrics">{metrics.map(([key, title, icon, note]) => <Metric key={key} title={title} number={result.data!.metrics[key]} icon={icon} note={note} />)}</div>
+      <div className="adm-metrics overview-metrics">{metrics.map(([key, title, icon, note]) => <Metric key={key} title={title} number={result.data!.metrics[key]} icon={icon} note={note} />)}</div>
       <div className="adm-grid two">
         <Panel title="User registrations"><Trend days={result.data.trend} series={[{ key: 'users', name: 'Registered' }]} /></Panel>
         <Panel title="Generation activity"><Trend days={result.data.trend} series={[{ key: 'completed', name: 'Completed' }, { key: 'failed', name: 'Failed' }]} /></Panel>

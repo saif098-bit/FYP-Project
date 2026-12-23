@@ -35,7 +35,7 @@ export function Table({ columns, rows, description, empty }: { columns: string[]
   if (!rows.length) return <Empty text={empty} />
   return <div className="adm-table-wrap" tabIndex={0} role="region" aria-label={description}>
     <table className="adm-table"><thead><tr>{columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
-      <tbody>{rows.map(({ key, cells }) => <tr key={key}>{cells.map((cell, index) => <td key={columns[index]}>{cell}</td>)}</tr>)}</tbody>
+      <tbody>{rows.map(({ key, cells }) => <tr key={key}>{cells.map((cell, index) => <td key={columns[index]}><span className="adm-cell-title" aria-hidden="true">{columns[index]}</span><div>{cell}</div></td>)}</tr>)}</tbody>
     </table>
   </div>
 }
