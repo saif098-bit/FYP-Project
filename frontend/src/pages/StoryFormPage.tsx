@@ -46,6 +46,14 @@ export default function StoryFormPage() {
   const [loadError, setLoadError] = useState('')
   const [values, setValues] = useState<StoryFormValues>(EMPTY)
   const [step, setStep] = useState(0)
+  const stepHeading = useRef<HTMLHeadingElement>(null)
+  const previousStep = useRef(step)
+  useEffect(() => {
+    if (previousStep.current === step) return
+    previousStep.current = step
+    stepHeading.current?.focus({ preventScroll: true })
+    stepHeading.current?.scrollIntoView({ block: 'start' })
+  }, [step])
   const [savedId, setSavedId] = useState<string | undefined>(storyId)
   const [submitted, setSubmitted] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -243,7 +251,7 @@ export default function StoryFormPage() {
       )}</ol>
       <div className="studio-grid">
       <form onSubmit={onSubmit} noValidate className="studio-panel">
-        <h2>{['What story would you like to tell?', 'Who will learn from this story?', 'How should the story unfold?', 'Review your story brief'][step]}</h2>
+        <h2 ref={stepHeading} tabIndex={-1}>{['What story would you like to tell?', 'Who will learn from this story?', 'How should the story unfold?', 'Review your story brief'][step]}</h2>
         {formError && <Alert kind="error">{formError}</Alert>}
         {Object.values(serverErrors).map((message,i) => <Alert kind="error" key={i}>{message}</Alert>)}
         {step === 0 && <>
@@ -294,7 +302,7 @@ export default function StoryFormPage() {
         </div>
       </form>
       <aside className="studio-side"><img src={starters.find(s=>s.title===values.title)?.image || garden} alt="Example story illustration" />
-        <div><small>Story brief</small><h2>{values.title || 'Your new story'}</h2><p>{values.topic || 'Add a title and lesson to begin.'}</p>
+        <div><small>Story brief · Step {step + 1} of {steps.length}</small><h2>{values.title || 'Your new story'}</h2><p>{values.topic || 'Add a title and lesson to begin.'}</p>
         {values.ageGroup && <strong>Ages {values.ageGroup}</strong>}</div>
       </aside></div>
     </div>

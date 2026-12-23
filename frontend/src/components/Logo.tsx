@@ -7,8 +7,8 @@ interface Props {
 }
 
 export function Logo({ variant = 'horizontal', height = 48, to = '/' }: Props) {
-  return <Link to={to} className="logo-link spark-logo" aria-label="Lernova AI home">
-    <img src={variant === 'horizontal' ? '/learnova-logo.svg' : '/learnova-mark.svg'}
-      width={variant === 'horizontal' ? Math.round(height * 3.81) : height} height={height} alt="" />
+  return <Link to={to} className="logo-link lernova" aria-label="Lernova AI home" style={{fontSize: height * .7}}>
+    <img width={height} height={height} src="/lernova.svg" alt="" />
+    {variant === 'horizontal' && <span>Lernova<small>AI</small></span>}
   </Link>
 }

@@ -20,3 +20,7 @@ Verify password and OTP handling, token purpose and expiry, and inline branding 
 
 Start the FastAPI lifespan against CI PostgreSQL. Check health, session requirements, CSRF and validation errors, idea and direction endpoints, dispatch rules, PDF helpers and quizzes.
 
+### 05 · Bring in the redesigned learner interface and test the production build
+
+Install locked frontend dependencies, run the experience tests and TypeScript checks, then build the site and confirm the new logo and locally hosted typography are packaged.
+

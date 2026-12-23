@@ -22,3 +22,4 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 import './styles/product.css'
+import './styles/lernova.css'
