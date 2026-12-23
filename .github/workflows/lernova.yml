@@ -64,4 +64,10 @@ jobs:
         run: |
           node checks/workflow.cjs
           node n8n/check-comic-crops.cjs
+      - name: 07 · Camera, animation and MP4 round trip
+        run: |
+          python -m pip install -q numpy==2.2.6 pillow==11.3.0
+          command -v ffmpeg && command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+          python -m unittest discover -s video-service -v
+          python checks/render_check.py
 

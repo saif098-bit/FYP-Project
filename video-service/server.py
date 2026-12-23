@@ -401,7 +401,7 @@ def rect_of(cam, bw, bh):
 
 
 def preset_cams(name, p):
-    amp = 0.10
+    amp = 0.16
     if name == "static":
         return (0.5, 0.5, 1.0), (0.5, 0.5, 1.0)
     if name == "zoom_in":
@@ -936,13 +936,14 @@ def plan(data, opts):
                     cam0, cam1, mask = speaker_motion(pn, speaker, cam_on)
                     if same_panel:
                         cam0 = prev["cam1"]
-                    bt.update(cam0=cam0, cam1=cam1, mask=mask, tag=(name_of(speaker), colors.get(speaker, PALETTE[0])))
+                    bt.update(cam0=cam0, cam1=cam1, move=0.82, mask=mask,
+                              tag=(name_of(speaker), colors.get(speaker, PALETTE[0])))
                 else:
                     name = NARRATOR_CYCLE[(len(beats) + si) % len(NARRATOR_CYCLE)] if cam_on else "static"
                     c0, c1 = preset_cams(name, pn)
                     if same_panel:
                         c0 = prev["cam1"]
-                    bt.update(cam0=c0, cam1=c1)
+                    bt.update(cam0=c0, cam1=c1, move=0.82)
                     bt["preset"] = name
                 if cam_on and not sc["is_page"] and not is_char and opts["shot_direction"] != "legacy":
                     features = shot_features(pn, speaker, is_char)
@@ -1140,7 +1141,7 @@ def render_beat(bt, lt, env, opts):
             bt["animation"] = None
             log(f"Facial animation skipped for a beat: {type(exc).__name__}")
     if win is None:
-        win = p.img.resize((ww, wh), Image.BILINEAR, box=box)
+        win = p.img.resize((ww, wh), Image.BICUBIC, box=box)
     mask = bt["mask"]
     if mask is not None:
         s = smooth((lt - 0.05) / 0.45) * (1 - smooth((lt - (bt["dur"] - 0.3)) / 0.3)) * (0.85 + 0.15 * env)
