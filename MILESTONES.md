@@ -24,3 +24,7 @@ Start the FastAPI lifespan against CI PostgreSQL. Check health, session requirem
 
 Install locked frontend dependencies, run the experience tests and TypeScript checks, then build the site and confirm the new logo and locally hosted typography are packaged.
 
+### 06 · Validate the sanitized Veloura v16.3 workflow and comic crops
+
+Check the v16.3 graph, seven model gateways, input limits and image selection using synthetic data. The inactive template in n8n/veloura-v16.3.template.json needs credential bindings and Cloudflare account IDs before use. The older veloura.storyspark.json remains the compatibility fixture used by the original harness. No workflow is imported or activated.
+
