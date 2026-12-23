@@ -1,5 +1,5 @@
 name: Lernova cumulative checks
-run-name: "Phase 08 · Admin portal"
+run-name: "Phase 09 · Integration"
 on:
   push:
     branches: ['phase-*']
@@ -78,4 +78,9 @@ jobs:
           printf 'DATABASE_URL=%s\n' "$DATABASE_URL" > "$RUNNER_TEMP/portal.env"
           export STORYSPARK_TEST_PASSWORD="Portal-QA-$(openssl rand -hex 12)"
           python tests/admin_portal_http.py "$RUNNER_TEMP/portal.env"
+      - name: 09 · Website, API, database and callback integration
+        working-directory: backend
+        run: |
+          PYTHONPATH="$PWD" python ../checks/story_roundtrip.py
+          python -m unittest tests.test_n8n_workflow -v
 

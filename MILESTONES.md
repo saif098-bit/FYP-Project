@@ -36,3 +36,7 @@ Run camera and facial animation tests. Feed a generated panel and test tone to t
 
 Run the admin suite on a loopback server with an isolated PostgreSQL schema and a simulated email inbox. Check role boundaries, admin verification, account notifications, metrics and access to fixture media.
 
+### 09 · Verify private stories across learner sessions and exercise callback contracts
+
+Serve the built site in FastAPI TestClient, sign in as two synthetic readers and verify draft ownership, persistence and deletion. Separately run the legacy n8n code-node harness against a simulated callback server.
+
