@@ -13,9 +13,11 @@ from face_rig import detect_features, mouth_contour, prepare_rig, speaker_head
 
 def panel(image=None):
     image = image or Image.new("RGB", (400, 400), "#f4dabd")
-    return SimpleNamespace(img=image, w=image.width, h=image.height, is_page=False, id="panel_1",
-                           d_speaker="fox", d_text="Maybe pick grapes.", chars=["fox"],
-                           heads=[{"id": "fox", "sp": True, "fx": .48, "fy": .40, "fr": .24}])
+    return SimpleNamespace(
+        img=image, w=image.width, h=image.height, is_page=False, fit_page=False, id="panel_1",
+        d_speaker="fox", d_text="Maybe pick grapes.", chars=["fox"],
+        heads=[{"id": "fox", "sp": True, "fx": .48, "fy": .40, "fr": .24}],
+    )
 
 
 class FacialAnimationTests(unittest.TestCase):

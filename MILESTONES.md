@@ -28,3 +28,7 @@ Install locked frontend dependencies, run the experience tests and TypeScript ch
 
 Check the v16.3 graph, seven model gateways, input limits and image selection using synthetic data. The inactive template in n8n/veloura-v16.3.template.json needs credential bindings and Cloudflare account IDs before use. The older veloura.storyspark.json remains the compatibility fixture used by the original harness. No workflow is imported or activated.
 
+### 07 · Test renderer motion and decode a synthetic MP4
+
+Run camera and facial animation tests. Feed a generated panel and test tone to the actual renderer and decode H.264 video and AAC audio with FFmpeg. This checks media processing without live narration or user content.
+
