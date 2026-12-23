@@ -8,3 +8,7 @@ Use the [Actions history](https://github.com/saif098-bit/FYP-Project/actions/wor
 
 Check project entry points, JSON syntax, excluded runtime files and common credential patterns. Run `python checks/source.py` locally.
 
+### 02 · Verify story ownership against PostgreSQL 16
+
+Create the schema in a disposable PostgreSQL service. Save one synthetic story, check its owner, verify the foreign key rejects an unknown owner, and roll back.
+

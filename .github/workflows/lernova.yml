@@ -11,10 +11,30 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      DATABASE_URL: postgresql+psycopg2://postgres:ci_only@127.0.0.1:5432/lernova_ci
+      SECRET_KEY: isolated-ci-only-key-never-used-for-real-users
+      PYTHONPATH: ${{ github.workspace }}/backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: ci_only
+          POSTGRES_DB: lernova_ci
+        ports: ['5432:5432']
+        options: --health-cmd="pg_isready -U postgres" --health-interval=2s --health-timeout=5s --health-retries=15
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - name: 01 · Source hygiene and project structure
         run: python3 checks/source.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: python -m pip install -q -r backend/requirements.txt httpx==0.28.1
+      - name: 02 · PostgreSQL schema and ownership
+        run: python checks/database_check.py
 
