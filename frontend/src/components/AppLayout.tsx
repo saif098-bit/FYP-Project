@@ -40,6 +40,7 @@ export default function AppLayout() {
       <aside className="sidebar" aria-label="Sidebar">
         <Logo to="/dashboard" height={46} />
         <nav aria-label="Main">
+          <p className="workspace-label">My workspace</p>
           <ul className="side-nav">
             {navigation.map((n) => (
               <li key={n.to}>

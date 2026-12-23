@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import garden from '../assets/garden.webp'
+import forest from '../assets/forest-1400.webp'
+import compact from '../assets/forest-720.webp'
 import { Logo } from '../components/Logo'
 import { Icon } from '../components/Icon'
 import { LessonShowcase } from '../components/LessonShowcase'
 import { useAuth } from '../context/AuthContext'
 import { usePageMeta } from '../hooks/usePageMeta'
 
-const sections = [['Home','home'],['Features','features'],['How it works','journey'],['For teachers','teachers'],['For parents','parents'],['About','about']]
+const sections = [['Sample lesson','showcase'],['Features','features'],['How it works','journey'],['For teachers','teachers'],['For parents','parents'],['About','about']]
 const features = [
   ['edit','Story ideas','Explore a theme or turn your own question into three editable story pitches.'],
   ['layers','Story planning','Build a five-scene arc around a dilemma, discovery or everyday decision.'],
@@ -21,7 +22,7 @@ const features = [
 const journey = [['Choose a topic','Start with a subject, a saying or a story pitch.'],['Select the readers','Choose ages 5–7 or 7–11.'],['Define the goal','Describe what the child should be able to do.'],['Generate a story','Review the brief and start production.'],['Watch and read','Open the finished video and comic.'],['Try the lesson','Answer an activity and review the result.']]
 
 export default function LandingPage(){
-  usePageMeta('Visual learning through stories','Create illustrated lessons, narrated videos, comics and learning activities with Lernova AI.')
+  usePageMeta('Illustrated stories, videos and quizzes for ages 5–11','Create illustrated lessons, narrated videos, comics and learning activities with Lernova AI.')
   const {user}=useAuth()
   const [open,setOpen]=useState(false)
   const start=user?'/stories/new':'/register'
@@ -31,15 +32,24 @@ export default function LandingPage(){
     <nav aria-label="Site" id="site-menu" className={open?'is-open':''}>{sections.map(([label,id])=><a key={id} href={'#'+id} onClick={()=>setOpen(false)}>{label}</a>)}</nav>
     <div className="landing-nav">{!user && <Link className="link" to="/login">Sign in</Link>}<Link className="btn btn-primary" to={user?'/dashboard':start}>{user?'Dashboard':'Get started'}</Link></div></header>
     <main id="public-main">
-      <section className="atlas-cover"><div className="cover-copy"><h1>Every lesson <em>has a story.</em></h1><p>Turn a learning topic into an illustrated adventure children can watch, read and try for themselves.</p>
-        <div className="cover-actions"><Link className="btn btn-primary" to={start}>Create a story <Icon name="arrow-right" size={17}/></Link><a href="#features">Explore features</a></div></div>
-        <figure><img src={garden} alt="A young explorer examines a leaf and records her findings in a garden" fetchPriority="high"/><figcaption><Icon name="book" size={17}/> The Purple Magnifying Glass</figcaption></figure></section>
+      <section className="book-cover">
+        <div className="book-copy">
+          <div className="age-label"><Icon name="star" size={16}/> Story learning for ages 5–11</div>
+          <h1>Every lesson <span>has a story.<svg aria-hidden="true" viewBox="0 0 360 22"><path d="M4 16Q145 -4 352 12Q359 14 353 17Q158 8 9 22Z" fill="#ffbd42"/></svg></span></h1>
+          <p>Turn a topic into a narrated video, an illustrated comic and a quiz your learners can explore together.</p>
+          <div className="cover-actions">
+            <Link className="btn btn-primary" to={start}>Create a story <Icon name="arrow-right" size={18}/></Link>
+            <a href="#showcase"><Icon name="play" size={17}/> Try a sample lesson</a>
+          </div>
+        </div>
+        <img src={forest} srcSet={compact+' 720w, '+forest+' 1400w'} sizes="(max-width: 760px) 96vw, (max-width: 1240px) 54vw, 660px" width="1400" height="1120" alt="An explorer, a fox and a forest spring from an open storybook" fetchPriority="high"/>
+      </section>
       <LessonShowcase/>
-      <section className="public-section" id="features"><div className="section-intro"><h2>A studio for visual learning</h2><p>Shape the lesson in your brief. Explore its different formats when it is ready.</p></div><div className="feature-matrix">{features.map(([icon,title,text])=><article key={title}><Icon name={icon}/><h3>{title}</h3><p>{text}</p></article>)}</div></section>
+      <section className="public-section" id="features"><div className="section-intro"><h2>Everything inside a story</h2><p>Shape the lesson in your brief. Explore its different formats when it is ready.</p></div><div className="feature-matrix">{features.map(([icon,title,text])=><article key={title}><Icon name={icon}/><h3>{title}</h3><p>{text}</p></article>)}</div></section>
       <section id="journey" className="public-section"><h2>From topic to learning activity</h2><ol className="journey-list">{journey.map(([title,text],i)=><li key={title}><span>{i+1}</span><h3>{title}</h3><p>{text}</p></li>)}</ol></section>
       <div className="public-section audience-grid"><section id="teachers"><Icon name="layers"/><h2>For teachers</h2><p>Introduce a concept with a story, show the video in class and use activity responses to decide what to revisit.</p><Link to={start}>Plan a classroom story →</Link></section>
       <section id="parents"><Icon name="home"/><h2>For parents</h2><p>Start with your child’s question. Read together, pause at a decision and talk about how the lesson fits everyday life.</p><Link to={start}>Make a story together →</Link></section></div>
-      <section id="about" className="public-section closing"><div><h2>What will your learners discover?</h2><p>Lernova AI is a visual learning project for families and educators. Its workflow connects story planning, illustration, narration and activities around one learning goal.</p></div><Link className="btn btn-primary" to={start}>Start your story <Icon name="arrow-right" size={16}/></Link></section>
+      <section id="about" className="public-section closing"><div><h2>What will your learners discover?</h2><p>Lernova AI is a visual learning project for families and educators. Choose a question your learners care about and explore it together.</p></div><Link className="btn btn-primary" to={start}>Start your story <Icon name="arrow-right" size={16}/></Link></section>
     </main><footer className="product-foot"><Logo height={36}/><p>© {new Date().getFullYear()} Lernova AI</p><a href="#features">Features</a><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms of Service</Link></footer>
   </div>
 }

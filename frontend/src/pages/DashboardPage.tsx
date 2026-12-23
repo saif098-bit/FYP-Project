@@ -13,7 +13,7 @@ import { useAuth } from '../context/AuthContext'
 import { useErrorMessage } from '../hooks/useErrorMessage'
 import { usePageMeta } from '../hooks/usePageMeta'
 import type { StoryList } from '../types/story'
-import garden from '../assets/garden.webp'
+import garden from '../assets/forest-720.webp'
 
 type State = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; data: StoryList; materials: HistoryItem[] }
 
@@ -47,7 +47,7 @@ export default function DashboardPage() {
       <header className="workbench-hero">
         <div><p>Welcome back, {firstName}</p><h1>What story will you make today?</h1>
           <Link to="/stories/new" className="btn btn-primary"><Icon name="plus" size={18} /> Open story studio</Link>
-        </div><img src={garden} alt="A young explorer studying a leaf in the garden" />
+        </div><img src={garden} alt="An explorer and a fox in a storybook forest" />
       </header>
       <nav aria-label="Workspace shortcuts" className="quick-shelf">
         <Link to="/stories/new"><Icon name="edit"/>Create a story</Link><Link to="/stories"><Icon name="layers"/>My stories</Link>

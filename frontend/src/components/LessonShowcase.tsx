@@ -1,3 +1,4 @@
+import { Icon } from './Icon'
 import { useState } from 'react'
 import cast from '../assets/meet-cast.webp'
 import comic from '../assets/lesson-comic.webp'
@@ -13,9 +14,9 @@ export function LessonShowcase() {
   const [page,setPage] = useState(0)
   const [answer,setAnswer] = useState<number | null>(null)
   return <section id="showcase" className="public-section showcase">
-    <div className="section-intro"><h2>Inside a Lernova AI lesson</h2><p>Explore a sample from <em>The Yellow Watering Can</em>.</p></div>
+    <div className="section-intro"><h2>Explore a sample lesson</h2><p>Follow <em>The Yellow Watering Can</em> from the first idea to the final activity.</p></div>
     <div className="demo-shell">
-      <div className="demo-controls" aria-label="Lesson preview">{modes.map(m=><button key={m} aria-pressed={mode===m} onClick={()=>setMode(m)}>{m}</button>)}</div>
+      <div className="demo-controls" aria-label="Lesson preview">{modes.map((m,i)=><button key={m} aria-pressed={mode===m} onClick={()=>setMode(m)}><Icon name={(['edit','user','film','book','quiz'] as const)[i]} size={18}/>{m}</button>)}</div>
       <div className="demo-body" aria-live="polite">
         {mode==='Story brief' && <div className="brief-demo"><img src={cover} alt="Children holding a yellow watering can beside their plants" loading="lazy"/><div><h3>The Yellow Watering Can</h3><dl><dt>Readers</dt><dd>Ages 5–7</dd><dt>Learning objective</dt><dd>Check the soil before watering a plant.</dd><dt>Story idea</dt><dd>Two friends investigate a drooping plant and discover that more water is not always what it needs.</dd></dl></div></div>}
         {mode==='Characters' && <figure><img src={cast} alt="Generated character introduction page for The Yellow Watering Can"/><figcaption>The character introduction from the generated story.</figcaption></figure>}
