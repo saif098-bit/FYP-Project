@@ -1,0 +1,21 @@
+name: Lernova cumulative checks
+run-name: "Phase 01 · Foundation"
+on:
+  push:
+    branches: ['phase-*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: 01 · Source hygiene and project structure
+        run: python3 checks/source.py
+
