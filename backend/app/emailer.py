@@ -9,9 +9,29 @@ from pathlib import Path
 from .config import settings
 
 log = logging.getLogger("storyspark.email")
-_EMAIL_LOGO_PATH = Path(__file__).resolve().parents[2] / "frontend" / "src" / "assets" / "logo-horizontal.png"
-_EMAIL_LOGO_HEADER = """<tr><td style="background:#fffefa;padding:16px 26px;border-bottom:1px solid #d6dece">
-<img src="cid:lernova-logo" width="220" height="58" alt="Lernova AI" style="display:block;width:220px;max-width:100%;height:auto"></td></tr>"""
+_EMAIL_LOGO_PATH = Path(__file__).with_name("lernova-email.png")
+
+
+def _email_layout(heading: str, recipient: str, body: str, footer: str) -> str:
+    """Shared email shell. Body is trusted markup with escaped dynamic fields."""
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(heading)}</title></head>
+<body style="margin:0;background:#edf6f1;color:#103f37">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#edf6f1">
+<tr><td align="center" style="padding:32px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:#ffffff;border:1px solid #d6e5dc;border-radius:22px">
+<tr><td style="padding:22px 26px;background:#fffdf7;border-radius:22px 22px 0 0;border-bottom:1px solid #d6e5dc">
+<img src="cid:lernova-logo" width="184" height="44" alt="Lernova AI" style="display:block;width:184px;max-width:100%;height:auto;color:#103f37;font:bold 24px Arial,sans-serif">
+</td></tr>
+<tr><td style="padding:28px 26px;font:16px/1.6 Arial,sans-serif;color:#304e46;overflow-wrap:anywhere;word-break:break-word">
+<h1 style="font:bold 27px/1.2 Arial,sans-serif;color:#103f37;letter-spacing:-0.6px;margin:0 0 20px">{html.escape(heading)}</h1>
+<p style="margin:0 0 8px">Hi {html.escape(recipient)},</p>
+{body}
+</td></tr>
+<tr><td style="background:#f7fbf8;border-radius:0 0 22px 22px;border-top:1px solid #d6e5dc;padding:18px 26px;font:14px/1.55 Arial,sans-serif;color:#405e56">{html.escape(footer)}</td></tr>
+</table></td></tr></table></body></html>"""
 
 
 class EmailDeliveryError(Exception):
@@ -41,7 +61,7 @@ def _add_html_with_logo(msg: EmailMessage, content: str) -> None:
 _COPY = {
     "register": ("Verify your Lernova AI email", "Verify your email", "Use this code to verify your email address and finish creating your account."),
     "reset": ("Reset your Lernova AI password", "Reset your password", "Use this code to reset your password. If you didn't ask for this, you can ignore this email."),
-    "admin_login": ("Confirm your Lernova AI administrator sign-in", "Confirm your administrator sign-in",
+    "admin_login": ("Confirm your Lernova AI administrator sign-in", "Verify admin login",
                     "Enter this code in the browser where you signed in. If you did not start this sign-in, do not share the code."),
 }
 
@@ -69,7 +89,6 @@ def send_otp_email(to_email: str, name: str, code: str, purpose: str) -> None:
         raise EmailDeliveryError("SMTP is not configured")
     subject, heading, intro = _COPY[purpose]
     minutes = settings.otp_ttl_minutes
-    safe_name = html.escape(name)
 
     msg = EmailMessage()
     msg["Subject"] = subject
@@ -81,16 +100,17 @@ def send_otp_email(to_email: str, name: str, code: str, purpose: str) -> None:
     )
     _add_html_with_logo(
         msg,
-        f"""<!doctype html><html lang="en"><body style="margin:0;background:#f8f6ef;color:#244438;font:16px Arial,sans-serif">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:28px 12px">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;background:#fffefa;border:1px solid #d7ddcd;border-radius:16px">
-{_EMAIL_LOGO_HEADER}
-<tr><td style="padding:26px"><h1 style="font:normal 30px Georgia,serif;margin:0 0 18px">{heading}</h1>
-<p>Hi {safe_name},</p><p style="line-height:1.55">{html.escape(intro)}</p>
-<p style="margin:20px 0 0;font-size:14px">Your one-time code</p>
-<p dir="ltr" style="margin:8px 0 20px;padding:18px 8px;background:#e9efe2;color:#204334;text-align:center;font:bold 32px monospace;letter-spacing:5px">{html.escape(code)}</p>
-<p style="font-size:14px;line-height:1.5">This code expires in {minutes} minutes. Keep it private.</p>
-</td></tr></table></td></tr></table></body></html>""",
+        _email_layout(
+            heading, name,
+            f"""<p style="margin:0 0 20px">{html.escape(intro)}</p>
+<table role="presentation" cellspacing="0" cellpadding="0" width="100%"><tr>
+<td align="center" style="background:#e5f6ed;border:1px solid #c1e8d5;border-radius:16px;padding:18px 5px;color:#105442">
+<p style="font:bold 14px Arial,sans-serif;margin:0 0 8px">Your one-time code</p>
+<div dir="ltr" style="font:bold 32px/1.3 'Courier New',monospace;letter-spacing:4px;color:#103f37">{html.escape(code)}</div>
+<p style="font:14px Arial,sans-serif;margin:8px 0 0">Expires in <strong>{minutes} minutes</strong></p>
+</td></tr></table>""",
+            "Keep this code private. Lernova will never ask you to share it by email or phone.",
+        ),
     )
 
     _deliver_message(msg)
@@ -100,7 +120,6 @@ def send_admin_account_change_email(to_email: str, name: str, changes: list[str]
     if changed_at.tzinfo is None:
         changed_at = changed_at.replace(tzinfo=timezone.utc)
     timestamp = changed_at.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    safe_name = html.escape(name)
     safe_changes = [html.escape(change) for change in changes]
     details = "\n".join(f"- {change}" for change in changes)
     html_details = "".join(f"<li>{change}</li>" for change in safe_changes)
@@ -118,16 +137,15 @@ def send_admin_account_change_email(to_email: str, name: str, changes: list[str]
     )
     _add_html_with_logo(
         msg,
-        f"""<!doctype html><html lang="en"><body style="margin:0;background:#fbfaf4;color:#193b31;font:16px Arial,sans-serif">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:28px 12px">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:#fffefa;border:1px solid #d6dece;border-radius:16px">
-{_EMAIL_LOGO_HEADER}
-<tr><td style="padding:26px"><h1 style="font:normal 28px Georgia,serif;margin:0 0 18px">Security alert</h1>
-<p>Hi {safe_name},</p><p style="line-height:1.55">An administrator changed details on your Lernova AI account.</p>
-<ul style="padding-left:22px;line-height:1.65">{html_details}</ul>
-<p style="font-size:14px;color:#506156">Time: {timestamp}</p>
-<p style="line-height:1.55">Your password is never included in this notification. If you did not expect these changes,
-sign in directly to Lernova AI, change your password, and contact support through the website.</p>
-</td></tr></table></td></tr></table></body></html>""",
+        _email_layout(
+            "Your account was updated", name,
+            f"""<p style="margin:0 0 18px">An administrator changed your Lernova AI account details.</p>
+<div style="background:#fff6df;border-left:4px solid #efb53b;border-radius:8px;padding:14px 16px;color:#463618">
+<strong>What changed</strong><ul style="padding-left:20px;margin:6px 0 12px">{html_details}</ul>
+<p style="font-size:14px;margin:0">{timestamp}</p></div>
+<p style="margin:20px 0 0"><strong>Didn't expect these changes?</strong><br>
+Sign in directly to Lernova AI, change your password and contact support through the website.</p>""",
+            "For your security, this notification never includes your password.",
+        ),
     )
     _deliver_message(msg)
