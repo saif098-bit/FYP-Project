@@ -66,22 +66,96 @@ _COPY = {
 }
 
 
+import socket
+import time
+from email.utils import make_msgid
+
+
+class _DualStack:
+    """Try one resolved address per family first. Keep Gmail's name for TLS."""
+    def _get_socket(self, host, port, timeout):
+        addresses = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+        unique = {}
+        for family, _, _, _, addr in addresses:
+            unique.setdefault(family, addr)
+        last = None
+        for family in (socket.AF_INET6, socket.AF_INET):
+            if family not in unique:
+                continue
+            raw = socket.socket(family, socket.SOCK_STREAM)
+            try:
+                raw.settimeout(3)
+                raw.connect(unique[family])
+                raw.settimeout(timeout)
+            except OSError as exc:
+                raw.close()
+                last = exc
+                continue
+            if isinstance(self, smtplib.SMTP_SSL):
+                try:
+                    return self.context.wrap_socket(raw, server_hostname=host)
+                except Exception:
+                    raw.close()
+                    raise
+            return raw
+        raise last or OSError("No SMTP address")
+
+
+class _StartTLS(_DualStack, smtplib.SMTP):
+    pass
+
+
+class _ImplicitTLS(_DualStack, smtplib.SMTP_SSL):
+    pass
+
+
 def _deliver_message(msg: EmailMessage) -> None:
     if not settings.smtp_configured:
         raise EmailDeliveryError("SMTP is not configured")
-    try:
-        if settings.smtp_port == 465:
-            with smtplib.SMTP_SSL(settings.smtp_host, 465, timeout=15, context=ssl.create_default_context()) as s:
-                s.login(settings.smtp_username, settings.smtp_password)
-                s.send_message(msg)
-        else:
-            with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=15) as s:
-                s.starttls(context=ssl.create_default_context())
-                s.login(settings.smtp_username, settings.smtp_password)
-                s.send_message(msg)
-    except (smtplib.SMTPException, OSError) as exc:
-        log.error("SMTP send failed: %s", type(exc).__name__)
-        raise EmailDeliveryError(type(exc).__name__) from exc
+    if settings.cloud_library:
+        from .gmail_mail import deliver
+        deliver(msg)
+        return
+    host = settings.smtp_host
+    ports = [settings.smtp_port]
+    gmail = host.lower() == "smtp.gmail.com" and ports[0] in (465, 587)
+    if gmail:
+        ports.append(465 if ports[0] == 587 else 587)
+    if not msg.get("Message-ID"):
+        msg["Message-ID"] = make_msgid(domain=settings.smtp_from_email.rsplit("@", 1)[-1])
+    for i, port in enumerate(ports):
+        phase = "connect"
+        try:
+            tls = ssl.create_default_context()
+            if port == 465:
+                transport = (_ImplicitTLS if gmail else smtplib.SMTP_SSL)(host, port, timeout=10, context=tls)
+            else:
+                transport = (_StartTLS if gmail else smtplib.SMTP)(host, port, timeout=10)
+            with transport as smtp:
+                if port != 465:
+                    phase = "starttls"
+                    smtp.starttls(context=tls)
+                phase = "login"
+                smtp.login(settings.smtp_username, settings.smtp_password)
+                phase = "submit"
+                smtp.send_message(msg)
+                phase = "accepted"
+            return
+        except OSError as exc:
+            if phase == "accepted":
+                return  # The server accepted DATA. A failed QUIT must not invalidate the code.
+            code = getattr(exc, "smtp_code", None)
+            retryable = (400 <= code < 500 if code else
+                         phase != "submit" and (not isinstance(exc, smtplib.SMTPException)
+                                                or isinstance(exc, smtplib.SMTPServerDisconnected)))
+            retry = retryable and i+1 < len(ports) and not isinstance(exc, ssl.SSLCertVerificationError)
+            log.warning("Mail failure stage=%s port=%s type=%s errno=%s smtp=%s retry=%s",
+                        phase, port, type(exc).__name__, exc.errno, code, retry)
+            if not retry:
+                raise EmailDeliveryError(type(exc).__name__) from exc
+            time.sleep(0.5)
+
+
 
 
 def send_otp_email(to_email: str, name: str, code: str, purpose: str) -> None:

@@ -54,5 +54,15 @@ def start_generation(
     job, created = request_generation(db, user, story.id)
     if not created:
         response.status_code = 200
-    background_tasks.add_task(dispatch_pending)  # runs after the response; starts n8n if capacity is free
+    from ..config import settings
+    if settings.cloud_library:
+        from ..worker_bridge import notify
+        try:
+            notify()
+        except Exception:
+            # Job remains durable in Neon. The worker periodically checks for missed notifications.
+            import logging
+            logging.getLogger(__name__).warning("Queue notification failed after job committed")
+    else:
+        background_tasks.add_task(dispatch_pending)
     return GenerateOut(job=job_to_out(job), already_active=not created)

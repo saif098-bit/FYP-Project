@@ -292,6 +292,8 @@ def story_media(story_id: uuid.UUID, kind: str, db: DB, index: Annotated[int, Qu
     story = found(db.get(Story, story_id))
     job = found(_latest_completed_job(db, story))
     asset = found(_find_asset(db, story, job, kind, index))
+    if storage.cloud(asset) and asset.content_type in allowed_types(asset.kind):
+        return storage.redirect(asset)
     path = resolve_asset_path(gen_settings.media_root, asset.rel_path)
     if path is None or not path.is_file() or asset.content_type not in allowed_types(asset.kind):
         raise api_error(404, "media_unavailable", "That media file is unavailable.")
@@ -335,6 +337,10 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def n8n_health():
+    from ..config import settings
+    if settings.cloud_library:
+        from ..worker_bridge import ready
+        return "ready" if ready() else "unavailable"
     if not gen_settings.dispatch_configured:
         return "not_configured"
     url = urlsplit(gen_settings.n8n_webhook_url)
@@ -370,3 +376,128 @@ def logs(db: DB, source: Literal["admin", "workflow"] = "admin", page: Page = 1,
         .order_by(AdminAudit.created_at.desc(), AdminAudit.id.desc()), page, size)
     return listing([{"id": entry.id, "action": entry.action, "created_at": entry.created_at, "actor": actor_name,
                      "target": target_name, "target_id": entry.target_id} for entry, actor_name, target_name in rows], total, page, size)
+
+from .. import cloud_media as storage
+from pathlib import Path
+import os, shutil, tempfile
+
+@router.get("/storage/usage")
+def storage_usage(db: DB):
+    local = db.scalar(select(func.sum(StoryAsset.size_bytes)).where(~StoryAsset.rel_path.like("r2/%"))) or 0
+    try:
+        used=storage.usage() if storage.bucket else None
+    except Exception:
+        used=None
+    root=gen_settings.media_root
+    return {"used":used,"local":local,"limit":storage.limit,
+            "free":shutil.disk_usage(root if root.exists() else root.parent).free}
+
+@router.get("/storage")
+def storage_index(db: DB):
+    rows=db.execute(select(Story,User).join(User,User.id==Story.user_id)
+                    .where(Story.id.in_(select(StoryAsset.story_id))).order_by(Story.created_at)).all()
+    stats={}
+    for sid,path,size in db.execute(select(StoryAsset.story_id,StoryAsset.rel_path,StoryAsset.size_bytes)):
+        key="cloud" if path.startswith("r2/") else "local"
+        stats.setdefault(sid,dict(cloud=0,local=0))[key]+=size
+    transfers={sid:(bool(cleanup),state) for sid,cleanup,state in db.execute(
+        select(GenerationJob.story_id,GenerationJob.result["cloud_cleanup_pending"].as_boolean(),
+               GenerationJob.result["r2_state"].as_string())
+        .where(GenerationJob.status=="completed").order_by(GenerationJob.created_at))}
+    return [dict(**story_view(s,u),**stats[s.id],pending=transfers.get(s.id,(False,None))[0],
+                 transfer=transfers.get(s.id,(False,None))[1]) for s,u in rows if s.id in stats]
+
+class StorageAction(BaseModel):
+    confirm: str
+
+def clean_remote(s):
+    root=storage.prefix+f"{s.user_id}/{s.id}/"
+    client=storage.client()
+    for _ in range(100):
+        batch=client.list_objects_v2(Bucket=storage.bucket,Prefix=root,MaxKeys=500).get("Contents",[])
+        if not batch:
+            storage.cache.clear()
+            return
+        keys=[{"Key":o["Key"]} for o in batch if o["Key"].startswith(root)]
+        if len(keys)!=len(batch) or client.delete_objects(Bucket=storage.bucket,Delete={"Objects":keys}).get("Errors"):
+            break
+    raise IOError("Unable to finish cleanup")
+
+def locked_storage(db,sid):
+    s=found(db.scalar(select(Story).where(Story.id==sid).with_for_update()))
+    if s.status in ("queued","generating"):
+        raise api_error(409,"busy","Wait for generation to finish.")
+    assets=db.scalars(select(StoryAsset).where(StoryAsset.story_id==sid)).all()
+    if not assets or any(a.user_id!=s.user_id for a in assets):
+        raise api_error(409,"no_assets","No eligible media.")
+    return s,assets
+
+@router.post("/storage/{sid}/archive")
+def archive_story(sid:uuid.UUID,body:StorageAction,db:DB,admin:User=Depends(require_admin)):
+    from ..config import settings
+    if settings.cloud_library:
+        raise api_error(503, "archive_offline", "Local archiving requires the desktop worker.")
+    s,assets=locked_storage(db,sid)
+    job=found(_latest_completed_job(db,s))
+    remote=[a for a in assets if storage.cloud(a)]
+    if body.confirm!=str(s.id) or not (remote or (job.result or {}).get("cloud_cleanup_pending")):
+        raise api_error(409,"invalid_archive","Refresh and select a cloud story.")
+    root=gen_settings.media_root
+    root.mkdir(parents=True,exist_ok=True)
+    if shutil.disk_usage(root).free<sum(a.size_bytes for a in remote)+500_000_000:
+        raise api_error(409,"disk_full","Free space on the archive drive first.")
+    try:
+        for a in remote:
+            dest=storage.local(a)
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=dest.parent) as temp:
+                tmp=Path(temp)/"verified"
+                storage.fetch(a,tmp)
+                os.replace(tmp,dest)
+            a.rel_path=storage.rel(a)
+        job.result={**(job.result or {}),"cloud_cleanup_pending":True,"r2_state":"archived"}
+        db.add(AdminAudit(actor_id=admin.id,target_id=s.user_id,action="story_archived"))
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise api_error(503,"archive_failed","Archive verification failed. Cloud originals retained.")
+    try:
+        s,assets=locked_storage(db,sid)
+        for a in assets:
+            if storage.cloud(a): raise IOError()
+            if a.job_id==job.id:
+                p=storage.local(a)
+                h=storage.client().list_objects_v2(Bucket=storage.bucket,Prefix=storage.ref(a)["Key"],MaxKeys=1)
+                if not p.is_file() or p.stat().st_size!=a.size_bytes: raise IOError()
+                if any(o["Key"]==storage.ref(a)["Key"] for o in h.get("Contents",[])):
+                    if storage.digest(p)!=storage.client().head_object(**storage.ref(a))["Metadata"]["sha256"]: raise IOError()
+        clean_remote(s)
+        job.result={**job.result,"cloud_cleanup_pending":False}
+        db.commit()
+    except Exception:
+        raise api_error(503,"cleanup_pending","Local copy saved. Retry cloud cleanup from Storage.")
+    return {"message":"Archived and verified. The owner retains access."}
+
+@router.delete("/storage/{sid}")
+def purge_story(sid:uuid.UUID,body:StorageAction,db:DB,admin:User=Depends(require_admin)):
+    s,assets=locked_storage(db,sid)
+    if body.confirm!="DELETE "+str(s.id):
+        raise api_error(409,"confirm","Confirm the selected story first.")
+    root=gen_settings.media_root.resolve()
+    folder=root/str(s.user_id)/str(s.id)
+    if folder.resolve()!=folder or folder.is_symlink():
+        raise api_error(409,"unsafe","Invalid archive path.")
+    try:
+        if storage.bucket:
+            clean_remote(s)
+        elif any(storage.cloud(a) for a in assets):
+            raise IOError()
+        if folder.exists():
+            shutil.rmtree(folder)
+        if folder.exists(): raise IOError()
+    except Exception:
+        raise api_error(503,"purge_pending","Deletion incomplete. Retry this story to finish cleanup.")
+    db.add(AdminAudit(actor_id=admin.id,target_id=s.user_id,action="story_deleted"))
+    db.delete(s)
+    db.commit()
+    return {"message":"Story and its stored media permanently deleted."}

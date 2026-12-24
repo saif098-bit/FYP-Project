@@ -78,7 +78,7 @@ class JobEvent(Base):
 
 
 class StoryAsset(Base):
-    """A media file stored on disk for a job. `rel_path` is relative to MEDIA_DIR and never client-supplied."""
+    """Managed media. Local paths are relative to MEDIA_DIR. The r2/ marker selects verified private objects."""
 
     __tablename__ = "story_assets"
     __table_args__ = (UniqueConstraint("job_id", "kind", "page_index", name="uq_asset_job_kind_index"),)

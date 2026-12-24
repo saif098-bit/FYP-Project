@@ -23,6 +23,9 @@ log = logging.getLogger("storyspark")
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    if settings.cloud_library:
+        yield
+        return
     for attempt in range(1, 11):  # wait for PostgreSQL container to accept connections
         try:
             with engine.connect() as conn:
@@ -47,6 +50,8 @@ async def lifespan(_: FastAPI):
     stop = threading.Event()
     sweeper = threading.Thread(target=run_sweeper, args=(stop,), name="storyspark-sweeper", daemon=True)
     sweeper.start()
+    from .cloud_media import resume
+    threading.Thread(target=resume,args=(stop,),name="storage-resume",daemon=True).start()
     yield
     stop.set()
 
@@ -87,7 +92,8 @@ app.include_router(stories.router, prefix="/api")
 app.include_router(generation.router, prefix="/api")
 app.include_router(library.router, prefix="/api")
 app.include_router(library.history_router, prefix="/api")
-app.include_router(n8n_callbacks.router, prefix="/api")
+if not settings.cloud_library:
+    app.include_router(n8n_callbacks.router, prefix="/api")
 
 app.include_router(learning.router, prefix="/api")
 

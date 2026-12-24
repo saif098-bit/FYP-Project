@@ -22,3 +22,5 @@ backend/fake.png
 backend/page1.jpg
 backend/test.mp4
 backend/persistence-test-results.txt
+.vercel/
+**/worker-offline-test

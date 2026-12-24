@@ -205,11 +205,13 @@ def post_complete(
         raise api_error(409, "incomplete_assets", "Cannot complete: " + "; ".join(problems) + ".")
 
     now = utcnow()
+    from .. import cloud_media
     job.status = "completed"
     job.finished_at = now
     job.last_heartbeat_at = now
     job.message = None
     job.result = {
+        **({"r2_state":"pending"} if cloud_media.bucket else {}),
         "scene_count": body.scene_count,
         "page_count": len(pages),
         "intro_page_count": len(intro),
@@ -224,6 +226,8 @@ def post_complete(
         story.status = "completed"
         story.updated_at = now
     db.commit()
+    if cloud_media.bucket:
+        background_tasks.add_task(cloud_media.transfer,job.id)
     background_tasks.add_task(dispatch_pending)  # a queued story may start now
     return job_to_out(job)
 

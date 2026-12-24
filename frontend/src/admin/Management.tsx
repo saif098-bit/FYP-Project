@@ -107,7 +107,7 @@ export function UserProfile() {
           <div><dt>Email verified</dt><dd>{dateTime(user.verified_at)}</dd></div><div><dt>Last sign-in</dt><dd>{dateTime(user.last_login_at)}</dd></div>
           <div><dt>Story drafts</dt><dd>{data.story_counts.draft ?? 0}</dd></div>
           <div><dt>Stories queued or generating</dt><dd>{(data.story_counts.queued ?? 0) + (data.story_counts.generating ?? 0)}</dd></div></dl>
-        <div className="adm-panel-actions"><Link className="btn btn-secondary" to={`/admin/stories?user_id=${user.id}`}>View stories</Link>
+        <div className="adm-panel-actions"><Link className="btn btn-secondary" to={`/admin/stories?user_id=${user.id}`}>View stories</Link><Link className="btn btn-secondary" to={`/admin/storage?user_id=${user.id}`}>Manage media</Link>
           {user.role === 'user' && <Button variant="secondary" className={user.active ? 'adm-deactivate' : undefined} onClick={() => setConfirm(true)}>{user.active ? 'Deactivate account' : 'Enable account'}</Button>}</div>
       </Panel>
       <Panel title="Recent generations" extra={<Link to={`/admin/generations?user_id=${user.id}`}>View all requests</Link>}>

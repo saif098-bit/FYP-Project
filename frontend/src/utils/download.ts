@@ -1,5 +1,4 @@
 import { ApiError } from '../api/client'
-import { filenameFromDisposition } from './experience'
 
 async function apiErrorFrom(res: Response): Promise<ApiError> {
   const data: unknown = await res.json().catch(() => null)
@@ -36,10 +35,8 @@ export async function downloadVideo(url: string): Promise<void> {
   triggerDownload(url)
 }
 
-export async function downloadPdf(url: string, fallbackName = 'comic-recap.pdf'): Promise<void> {
-  const res = await fetchOrThrow(url)
-  const blob = await res.blob()
-  const objectUrl = URL.createObjectURL(blob)
-  triggerDownload(objectUrl, filenameFromDisposition(res.headers.get('Content-Disposition')) ?? fallbackName)
-  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 30_000)
+export async function downloadPdf(url: string): Promise<void> {
+  const probe = await fetchOrThrow(url, { headers: { Range: 'bytes=0-0' } })
+  void probe.body?.cancel()
+  triggerDownload(url)
 }

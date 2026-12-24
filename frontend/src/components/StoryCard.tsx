@@ -52,7 +52,7 @@ export function StoryCard({ story, material, onDelete, onGenerate, generating = 
             <Icon name="edit" size={15} /> {story.status === 'failed' ? 'Revise brief' : 'Edit'}
           </Link>
         )}
-        {onDelete && (
+        {onDelete && story.status === 'draft' && (
           <button type="button" className="btn btn-danger btn-sm" onClick={() => onDelete(story)}>
             <Icon name="trash" size={15} /> Delete
           </button>

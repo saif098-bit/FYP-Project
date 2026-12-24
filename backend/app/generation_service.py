@@ -70,7 +70,12 @@ def request_generation(db: Session, user: User, story_id: uuid.UUID) -> tuple[Ge
         return existing, False
     if story.status == "completed":
         raise api_error(409, "already_generated", "This story has already been generated.")
-    if not gen_settings.dispatch_configured:
+    from .config import settings
+    if settings.cloud_library:
+        from .worker_bridge import ready
+        if not ready():
+            raise api_error(503,"generation_offline","The generation engine is offline. Your saved stories and draft are still available.")
+    elif not gen_settings.dispatch_configured:
         raise api_error(503, "generation_not_configured", "Story generation isn't set up on the server yet.")
 
     busy = db.scalar(

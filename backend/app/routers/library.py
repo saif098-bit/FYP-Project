@@ -7,7 +7,7 @@ Only assets of the story's latest COMPLETED job are served, so a half-finished o
 import logging
 import uuid
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import Request, APIRouter, Depends, Query
 from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -203,6 +203,7 @@ def _find_asset(db: Session, story: Story, job: GenerationJob, kind: str, index:
 
 @router.get("/{story_id}/media/{kind}")
 def get_media(
+    request: Request,
     story_id: str,
     kind: str,
     index: int = Query(0, ge=0, le=999),
@@ -219,6 +220,15 @@ def get_media(
     asset = _find_asset(db, story, job, kind, index) if job else None
     if not asset:
         raise not_found
+    from .. import cloud_media as storage
+    if storage.cloud(asset):
+        label = kind if kind in ("video","cover") else f"{kind.replace('_','-')}-{index}"
+        filename = safe_download_name(story.title, f"-{label}{storage.local(asset).suffix}") if download else None
+        if download and request.headers.get("range")=="bytes=0-0":
+            from fastapi import Response
+            with storage.client().get_object(**storage.ref(asset),Range="bytes=0-0")["Body"] as data:
+                return Response(data.read(),206,headers={**_PRIVATE,"Content-Range":f"bytes 0-0/{asset.size_bytes}"},media_type=asset.content_type)
+        return storage.redirect(asset,filename)
     path = resolve_asset_path(gen_settings.media_root, asset.rel_path)
     if path is None or not path.is_file():
         log.error("asset %s is in the database but missing on disk (story %s, %s)", asset.id, story.id, kind)
@@ -232,7 +242,7 @@ def get_media(
 
 
 @router.get("/{story_id}/comic.pdf")
-def get_comic_pdf(story_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def get_comic_pdf(story_id: str, request: Request, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """PDF of the real story pages only (kind comic_page). Opening pages are never included."""
     story = get_owned_story(db, user, story_id)
     job = _latest_completed_job(db, story)
@@ -252,13 +262,37 @@ def get_comic_pdf(story_id: str, user: User = Depends(get_current_user), db: Ses
     )
     if not pages:
         raise api_error(404, "no_pages", "This story has no comic pages.")
-    paths = []
-    for a in pages:
-        p = resolve_asset_path(gen_settings.media_root, a.rel_path)
-        if p is None or not p.is_file():
-            log.error("comic page %s missing on disk (story %s, page %s)", a.id, story.id, a.page_index)
-            raise api_error(404, "file_missing", "A page of this story is no longer available on the server.")
-        paths.append(p)
+    from .. import cloud_media as storage
+    from ..config import settings
+    if settings.cloud_library:
+        if not all(storage.cloud(page) for page in pages):
+            raise api_error(503, "cloud_media_unavailable", "This comic is awaiting its cloud copy.")
+        from fastapi.responses import RedirectResponse
+        name = safe_download_name(story.title, "-comic.pdf")
+        params = {"Bucket": storage.bucket,
+                  "Key": storage.prefix + f"{story.user_id}/{story.id}/{job.id}/comic.pdf"}
+        if request.headers.get("range") == "bytes=0-0":
+            from botocore.exceptions import ClientError
+            from fastapi import Response
+            try:
+                obj = storage.client().get_object(**params, Range="bytes=0-0")
+                with obj["Body"] as body:
+                    return Response(body.read(), 206, media_type="application/pdf", headers={
+                        **_PRIVATE, "Content-Range": obj["ContentRange"]})
+            except ClientError:
+                raise api_error(404, "file_missing", "This comic PDF is not available.")
+        url = storage.client().generate_presigned_url("get_object", Params={
+            **params, "ResponseContentDisposition": f'attachment; filename="{name}"',
+        }, ExpiresIn=900)
+        return RedirectResponse(url, headers={"Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer"})
+    from starlette.background import BackgroundTask
+    import tempfile
+    temp=tempfile.TemporaryDirectory()
+    try:
+        paths=storage.stage_pdf(pages,temp.name)
+    except Exception:
+        temp.cleanup()
+        raise api_error(503,"page_unavailable","Could not retrieve all comic pages.")
     try:
         infos = pdf_builder.inspect_pages(paths)  # validate everything BEFORE sending the first byte
     except pdf_builder.PdfBuildError as exc:
@@ -266,4 +300,4 @@ def get_comic_pdf(story_id: str, user: User = Depends(get_current_user), db: Ses
         raise api_error(409, "pdf_unavailable", "The PDF could not be created from the stored pages.")
     name = safe_download_name(story.title, "-comic.pdf")
     headers = {**_PRIVATE, "Content-Disposition": f'attachment; filename="{name}"'}
-    return StreamingResponse(pdf_builder.iter_pdf(infos, title=story.title), media_type="application/pdf", headers=headers)
+    return StreamingResponse(pdf_builder.iter_pdf(infos, title=story.title), media_type="application/pdf", headers=headers, background=BackgroundTask(temp.cleanup))

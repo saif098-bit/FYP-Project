@@ -1,0 +1,14 @@
+**/node_modules
+**/__pycache__
+**/.env*
+**/media
+**/tests
+**/dist
+**/.venv
+verify_offline.py
+
+.worker.Dockerfile
+.worker.Dockerfile.dockerignore
+verify_worker.py
+.vercel/
+**/worker-offline-test

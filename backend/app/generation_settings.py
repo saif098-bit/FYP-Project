@@ -34,6 +34,7 @@ class GenerationSettings(BaseSettings):
 
     # Where generated media is stored (relative paths resolve against the backend/ folder).
     media_dir: str = "media"
+    cloud_worker: bool = False
     max_image_mb: int = 10
     max_video_mb: int = 300
     max_comic_pages: int = 40

@@ -86,9 +86,12 @@ def update_story(story_id: str, body: StoryIn, user: User = Depends(get_current_
 
 @router.delete("/{story_id}", response_model=MessageOut)
 def delete_story(story_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    story = get_owned_story(db, user, story_id)
+    story = get_owned_story(db, user, story_id, lock=True)
     if story.status in ("queued", "generating"):
         raise api_error(409, "generation_active", "This story is being generated. Please wait until it finishes before deleting it.")
+    from ..generation_models import StoryAsset
+    if db.scalar(select(StoryAsset.id).where(StoryAsset.story_id==story.id).limit(1)):
+        raise api_error(403,"admin_required","Only an administrator can remove stored story media.")
     db.delete(story)
     db.commit()
     return MessageOut(message="Story deleted.")

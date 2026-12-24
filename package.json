@@ -1,0 +1,1 @@
+{"name":"lernova-cloud","private":true,"scripts":{"build":"npm ci --prefix frontend --no-audit --no-fund && npm run build --prefix frontend","vercel-build":"npm run build"}}

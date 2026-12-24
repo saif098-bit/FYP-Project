@@ -9,12 +9,13 @@ import LoginPage from '../pages/LoginPage'
 import { AdminSettings, ActivityLogs, ContentAnalytics, OverviewPage, SystemMonitoring } from './Insights'
 import { Generations, GenerationRun, Stories, StoryProfile, UserProfile, Users } from './Management'
 import { useAdminData, type Notifications } from './data'
+import { Storage, CapacityAlert } from './Storage'
 import './admin.css'
 
 const navigation = [
   ['Overview', '', 'home'], ['User Management', 'users', 'user'], ['Story Management', 'stories', 'book'],
   ['AI Generation Monitoring', 'generations', 'layers'], ['Content Analytics', 'analytics', 'trend'],
-  ['System Monitoring', 'system', 'info'], ['Activity Logs', 'logs', 'clock'], ['Settings', 'settings', 'edit'],
+  ['Storage', 'storage', 'layers'], ['System Monitoring', 'system', 'info'], ['Activity Logs', 'logs', 'clock'], ['Settings', 'settings', 'edit'],
 ]
 
 function SignIn() {
@@ -71,7 +72,7 @@ function Layout() {
       <details className="adm-popover"><summary aria-label="Administrator profile"><span className="adm-avatar" aria-hidden="true">{user?.name.charAt(0).toUpperCase()}</span><span className="adm-profile-name">{user?.name}</span></summary>
         <div className="adm-popover-content"><h2>{user?.name}</h2><p>{user?.email}</p><Link to="/admin/settings" onClick={event => { event.currentTarget.closest('details')!.open = false }}>Settings</Link>
           <Button variant="secondary" onClick={() => void signOut()}>Sign out</Button>{signOutError && <p role="alert">Sign-out could not reach the server.</p>}</div></details></div>
-    </header><main className="adm-main" id="admin-main" ref={main} tabIndex={-1}><Outlet /></main></div>
+    </header><main className="adm-main" id="admin-main" ref={main} tabIndex={-1}><CapacityAlert /><Outlet /></main></div>
   </div>
 }
 
@@ -81,7 +82,7 @@ export default function AdminPortal() {
     <Route path="stories" element={<Stories />} /><Route path="stories/:id" element={<StoryProfile />} />
     <Route path="generations" element={<Generations />} /><Route path="generations/:id" element={<GenerationRun />} />
     <Route path="analytics" element={<ContentAnalytics />} /><Route path="system" element={<SystemMonitoring />} />
-    <Route path="logs" element={<ActivityLogs />} /><Route path="settings" element={<AdminSettings />} />
+    <Route path="storage" element={<Storage />} /><Route path="logs" element={<ActivityLogs />} /><Route path="settings" element={<AdminSettings />} />
     <Route path="*" element={<main><h1>Admin page not found</h1><Link to="/admin">Back to overview</Link></main>} />
   </Route></Route></Routes>
 }

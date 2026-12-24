@@ -24,6 +24,11 @@ class Settings(BaseSettings):
     otp_resend_cooldown_seconds: int = 60
     otp_max_sends_per_hour: int = 5
 
+    cloud_library: bool = False
+    gmail_client_id: str = ""
+    gmail_client_secret: str = ""
+    gmail_refresh_token: str = ""
+
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_username: str = ""
@@ -40,6 +45,9 @@ class Settings(BaseSettings):
 
     @property
     def smtp_configured(self) -> bool:
+        if self.cloud_library:
+            return bool(self.gmail_client_id and self.gmail_client_secret
+                        and self.gmail_refresh_token and self.smtp_from_email)
         return bool(self.smtp_host and self.smtp_username and self.smtp_password and self.smtp_from_email)
 
 
