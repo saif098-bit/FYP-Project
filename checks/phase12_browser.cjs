@@ -56,9 +56,9 @@ async function run() {
       await page.goto(base)
       await page.locator('.book-cover img').evaluate(img => img.decode())
       await page.evaluate(() => document.fonts.ready)
-      const style = await page.evaluate(() => [".atlas-nav .lernova span", ".book-copy h1"].map(selector =>
-        getComputedStyle(document.querySelector(selector)).fontFamily))
-      assert(style[0].includes('Nunito') && style[0] === style[1])
+      assert((await page.locator('.atlas-nav .lernova img').getAttribute('src')).endsWith('/lernova-wordmark-v3.svg'))
+      const headingFont = await page.locator('.book-copy h1').evaluate(element => getComputedStyle(element).fontFamily)
+      assert(headingFont.includes('Nunito'))
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
       assert(await page.getByRole('heading', { name: 'Every lesson has a story.' }).isVisible())
       assert.equal(await page.getByRole('link', { name: 'Create a story' }).getAttribute('href'), '/register')

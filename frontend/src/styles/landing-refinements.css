@@ -14,23 +14,6 @@
   min-height: 44px;
 }
 
-.landing .atlas-nav .lernova span {
-  display: inline-flex;
-  align-items: center;
-  gap: .32em;
-  font-family: var(--reading-face);
-  font-weight: 1000;
-  letter-spacing: -.05em;
-}
-
-.landing .atlas-nav .lernova small {
-  margin: 0;
-  padding: .34em .46em;
-  font-size: .37em;
-  line-height: 1;
-  border-radius: .48em;
-}
-
 .landing .atlas-nav nav {
   justify-content: center;
   gap: clamp(10px, 1.48vw, 23px);
@@ -115,7 +98,7 @@
 
 @media (max-width: 420px) {
   .landing .landing-header.atlas-nav { width: calc(100% - 24px); gap: 6px; }
-  .landing .atlas-nav .lernova { font-size: 24px !important; }
+  .landing .atlas-nav .lernova { max-width: clamp(140px, 38vw, 160px); }
   .landing .landing-nav { gap: 6px; font-size: .8rem; }
   .landing .landing-nav .btn { padding-inline: 9px; }
 }

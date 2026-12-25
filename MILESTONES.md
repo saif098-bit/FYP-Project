@@ -59,3 +59,9 @@ The `fix/natural-scenario-paragraphs` branch renders each everyday setup as one 
 The inactive authoring template requests a coherent paragraph with relevant details, a clear decision and fewer repeated learner markers. Frontend regression tests cover long names, shared first names, Unicode names, possessives, older scenarios and the example reported during review. The Chrome fixture checks one, two and three learners, mobile and desktop layouts, answer persistence, clues and retries. These checks use saved or synthetic text.
 
 Readability guidance informed the use of familiar wording and short connected sentences. See [NN/g on readability and comprehension](https://www.nngroup.com/articles/legibility-readability-comprehension/). The paragraph and short-name conventions reflect the project review requirements.
+
+### 13 · Apply the supplied Lernova v3 logo kit
+
+Use the supplied vector wordmark throughout the shared website logo and its reversed variant on the dark administrator sidebar. Replace browser icons, app icons, social artwork and compatibility image paths with the supplied artwork. The shared email shell embeds the matching PNG in registration, password reset, administrator OTP and account-change messages.
+
+Verify logo proportions, loading and layout on the landing page, sign-in, registration, dashboard and admin portal at four screen widths. Compose all four email types with mocked delivery and verify the embedded artwork. The cumulative run also exercises the scenario paragraph and short-name changes from the preceding follow-up. Generation and real email delivery are excluded from these checks.

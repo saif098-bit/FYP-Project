@@ -8,10 +8,8 @@
  --reading-face:Nunito,system-ui,sans-serif;--soft-shadow:0 5px 20px #163f3509;
  --shadow:0 6px 24px #153e3510;
 }
-.lernova,.lernova:visited{display:inline-flex;align-items:center;gap:.2em;text-decoration:none;color:var(--ink);white-space:nowrap}
-.lernova img{width:1.36em;height:1.36em}
-.lernova span{font:1000 1em/1 Nunito,sans-serif;letter-spacing:-.055em}
-.lernova small{vertical-align:middle;display:inline-block;margin:-.34em 0 0 .45em;font:900 .4em/1 Nunito,sans-serif;letter-spacing:.03em;color:#123f34;background:#ffda7a;padding:.35em .42em;border-radius:.52em}
+.lernova,.lernova:visited{display:inline-flex;align-items:center;flex-shrink:0;max-width:100%;line-height:0;text-decoration:none}
+.lernova img{display:block;width:100%;height:auto;object-fit:contain}
 .btn{border-radius:13px;font-weight:750}
 .btn-primary{background:#10755d;color:white}
 .btn-primary:hover:not(:disabled){background:#085d49;box-shadow:0 5px 14px #114e3d24}

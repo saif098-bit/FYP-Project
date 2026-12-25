@@ -53,7 +53,7 @@ function Layout() {
 
   return <div className="adm-shell"><a href="#admin-main" className="skip-link">Skip to content</a>
     <aside id="admin-navigation" className={`adm-sidebar${menu ? ' is-open' : ''}`} aria-label="Administration sidebar">
-      <div className="adm-brand"><Logo to="/admin" height={42} /><span>Administration</span></div>
+      <div className="adm-brand"><Logo to="/admin" height={42} tone="reversed" /><span>Administration</span></div>
       <nav aria-label="Admin navigation">{navigation.map(([title, path, icon]) => <NavLink key={title} to={path ? `/admin/${path}` : '/admin'} end={!path}>
         <Icon name={icon} size={18} /><span>{title}</span></NavLink>)}</nav>
       <Link className="adm-workspace" to="/dashboard"><Icon name="arrow-left" size={17} /> Lernova AI workspace</Link>

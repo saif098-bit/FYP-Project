@@ -121,7 +121,6 @@
 .adm-shell{--adm-ink:#143b36;--adm-muted:#536a66;--adm-line:#dce6e3;--adm-surface:white;--adm-canvas:#f4f7f7;--adm-accent:#0e8068;--adm-series-2:#c47624}
 .adm-shell .adm-sidebar{background:#103933;color:#f5fffb;gap:20px;border:0}
 .adm-sidebar .lernova{color:#fff}
-.adm-sidebar .lernova img{background:#fffcf0;padding:4px;border-radius:11px}
 .adm-sidebar .adm-brand{border-color:#ffffff29;gap:14px}
 .adm-sidebar .adm-brand>span{color:#bbd9d0;font-size:.68rem;letter-spacing:.16em}
 .adm-sidebar nav{gap:6px}

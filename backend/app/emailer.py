@@ -23,7 +23,7 @@ def _email_layout(heading: str, recipient: str, body: str, footer: str) -> str:
 <tr><td align="center" style="padding:32px 12px">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:#ffffff;border:1px solid #d6e5dc;border-radius:22px">
 <tr><td style="padding:22px 26px;background:#fffdf7;border-radius:22px 22px 0 0;border-bottom:1px solid #d6e5dc">
-<img src="cid:lernova-logo" width="184" height="44" alt="Lernova AI" style="display:block;width:184px;max-width:100%;height:auto;color:#103f37;font:bold 24px Arial,sans-serif">
+<img src="cid:lernova-logo" width="220" height="60" alt="Lernova AI" style="display:block;width:220px;max-width:100%;height:auto;color:#103f37;font:bold 24px Arial,sans-serif">
 </td></tr>
 <tr><td style="padding:28px 26px;font:16px/1.6 Arial,sans-serif;color:#304e46;overflow-wrap:anywhere;word-break:break-word">
 <h1 style="font:bold 27px/1.2 Arial,sans-serif;color:#103f37;letter-spacing:-0.6px;margin:0 0 20px">{html.escape(heading)}</h1>

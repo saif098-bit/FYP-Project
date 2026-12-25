@@ -1,5 +1,5 @@
 name: Lernova cumulative checks
-run-name: "${{ contains(github.head_ref || github.ref_name, 'natural-scenario-paragraphs') && 'Scenario readability · Short names and natural paragraphs' || 'Phase 12 · Learner activities and landing refinement' }}"
+run-name: "Phase 13 · Logo refresh and scenario release"
 on:
   push:
     branches: ['phase-*']
@@ -110,12 +110,21 @@ jobs:
           trap 'kill "$preview" 2>/dev/null || true' EXIT
           curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:4197/ -o /dev/null
           node checks/phase12_browser.cjs
+      - name: 13 · Shared logo, email branding and responsive placement
+        run: |
+          python checks/brand_check.py
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          node frontend/node_modules/vite/bin/vite.js preview frontend --host 127.0.0.1 --port 4197 --strictPort &
+          preview=$!
+          trap 'kill "$preview" 2>/dev/null || true' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:4197/ -o /dev/null
+          node checks/phase13_browser.cjs
       - name: Publish ordered phase results
         run: |
           cat >> "$GITHUB_STEP_SUMMARY" <<'REPORT'
-          ## Lernova · Phases 01–12
+          ## Lernova · Phases 01–13
 
-          **12 of 12 checks passed** in this cumulative run. Select a phase to view its branch or the runs link to see its check history.
+          **13 of 13 checks passed** in this cumulative run. Select a phase to view its branch or the runs link to see its check history.
 
           | Phase | Check | Result | Run history |
           | :---: | --- | --- | --- |
@@ -131,8 +140,9 @@ jobs:
           | **10** | [Compose validation and mobile story studio in Chrome](https://github.com/saif098-bit/FYP-Project/tree/phase-10-testing) | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-10-testing) |
           | **11** | Hybrid cloud queue, heartbeat and callback isolation | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-11-hybrid-cloud) |
           | **12** | Responsive landing and personalized learning activities | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-12-learner-activities) |
+          | **13** | New logo across the site and email templates | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-13-logo-refresh) |
 
-          [Testing details](https://github.com/saif098-bit/FYP-Project/blob/phase-12-learner-activities/MILESTONES.md) · [Project overview](https://github.com/saif098-bit/FYP-Project/tree/phase-12-learner-activities)
+          [Testing details](https://github.com/saif098-bit/FYP-Project/blob/phase-13-logo-refresh/MILESTONES.md) · [Project overview](https://github.com/saif098-bit/FYP-Project/tree/phase-13-logo-refresh)
 
           AI suggestions, email delivery and workflow callbacks use test fixtures. The media test encodes and decodes a synthetic MP4.
           REPORT
