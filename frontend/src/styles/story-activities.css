@@ -1,0 +1,35 @@
+.activity-setup form {
+  display: grid;
+  gap: 16px;
+}
+
+.activity-setup form > .btn { justify-self: start; }
+
+.activity-player-count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.activity-player-count legend { margin-bottom: 6px; font-weight: 750; }
+.activity-player-count label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.activity-player-count label:has(:checked) { background: var(--wash); border-color: var(--navy); }
+.activity-player-count input { margin: 0; }
+.activity-name-fields { display: grid; gap: 12px; max-width: 32rem; }
+.activity-name-fields label { display: grid; gap: 4px; }
+.activity-scenario { padding: 14px 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+.mission-scene .activity-scenario p { margin: 0; color: var(--text); overflow-wrap: anywhere; background: none; padding: 0; }
+.mission-scene .activity-scenario p + p { margin-top: 6px; }

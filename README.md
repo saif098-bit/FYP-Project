@@ -8,9 +8,9 @@ The user-facing brand is **Lernova AI**. Existing service, workflow, and directo
 
 ## Review the project
 
-**[View phases 01–10 in order](#phases-0110)** · [Latest cumulative checks](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-10-testing)
+**[View phases 01–12 in order](#phases-0112)** · [Latest cumulative checks](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-12-learner-activities)
 
-[![Cumulative CI](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml/badge.svg?branch=phase-10-testing)](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml)
+[![Cumulative CI](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml/badge.svg?branch=phase-12-learner-activities)](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml)
 
 ![Lernova home page with an illustrated storybook](docs/screens/Lernova.jpg)
 
@@ -18,9 +18,9 @@ The user-facing brand is **Lernova AI**. Existing service, workflow, and directo
 | --- | --- |
 | ![Four-step story editor](docs/screens/Story-studio.jpg) | ![Admin overview using synthetic data](docs/screens/Admin-overview.jpg) |
 
-These previews use sample data. The ten branches below are cumulative verification milestones built on the already existing application. Open a branch to inspect its code or select **Runs** to check the latest result for its commit. [Detailed test scope](MILESTONES.md)
+These previews use sample data. The twelve branches below are cumulative verification milestones built on the already existing application. Open a branch to inspect its code or select **Runs** to check the latest result for its commit. [Detailed test scope](MILESTONES.md)
 
-### Phases 01–10
+### Phases 01–12
 
 | Branch | Added coverage | GitHub Actions |
 | --- | --- | --- |
@@ -34,6 +34,8 @@ These previews use sample data. The ten branches below are cumulative verificati
 | [phase-08-admin-portal](https://github.com/saif098-bit/FYP-Project/tree/phase-08-admin-portal) | Administrator HTTP flows and permissions | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-08-admin-portal) |
 | [phase-09-integration](https://github.com/saif098-bit/FYP-Project/tree/phase-09-integration) | Private drafts across sessions and simulated callbacks | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-09-integration) |
 | [phase-10-testing](https://github.com/saif098-bit/FYP-Project/tree/phase-10-testing) | Mobile Chrome story editor and Compose configuration | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-10-testing) |
+| [phase-11-hybrid-cloud](https://github.com/saif098-bit/FYP-Project/tree/phase-11-hybrid-cloud) | Vercel, Neon, private R2, Gmail API and the local generation worker | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-11-hybrid-cloud) |
+| [phase-12-learner-activities](https://github.com/saif098-bit/FYP-Project/tree/phase-12-learner-activities) | Responsive landing refinements, group activities and Veloura quiz validation | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-12-learner-activities) |
 
 ### What the checks demonstrate
 
@@ -41,6 +43,12 @@ These previews use sample data. The ten branches below are cumulative verificati
 - Email delivery, AI suggestions and n8n callbacks use test doubles. CI does not run external AI providers, live Piper voices, or a production n8n instance. No production data or deployment credentials are needed.
 - The **v16.3** review template is [here](n8n/veloura-v16.3.template.json). It contains embedded SenseNova and Groq gateways. Rebind the credentials and replace the Cloudflare account placeholders in an isolated instance before use. The template validates the local callback host. Review that restriction before moving the web service.
 - The original Compose recovery configuration and the legacy workflow harness below still refer to `veloura.storyspark.json`. They do not install v16.3. CI validates Compose syntax only. It never starts that stack or publishes workflows.
+
+## Learner activities
+
+After watching, one to three learners can enter distinct names or nicknames and answer together. The session presents up to two story questions followed by up to three everyday scenarios from the saved quiz. The updated Veloura template authors three longer scenarios around the story lesson and includes clues and choice-specific feedback. Names are inserted in the browser. The group shares one set of answers, and each named learner gets a progress entry through the existing activity endpoint. Older stories use the activities already saved with them.
+
+See [the hybrid deployment guide](HYBRID-DEPLOYMENT.md) for the cloud library and local worker setup.
 
 ## Features
 

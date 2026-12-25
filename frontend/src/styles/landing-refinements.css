@@ -1,0 +1,127 @@
+/* Public header and hero refinements. Shared layouts and logo styling stay scoped elsewhere. */
+.landing .landing-header.atlas-nav {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  width: min(1200px, calc(100% - 56px));
+  max-width: none;
+  gap: clamp(12px, 1.7vw, 25px);
+  padding: 13px 0;
+}
+
+.landing .atlas-nav .lernova {
+  font-size: clamp(27px, 3vw, 37px) !important;
+  min-height: 44px;
+}
+
+.landing .atlas-nav .lernova span {
+  display: inline-flex;
+  align-items: center;
+  gap: .32em;
+  font-family: var(--reading-face);
+  font-weight: 1000;
+  letter-spacing: -.05em;
+}
+
+.landing .atlas-nav .lernova small {
+  margin: 0;
+  padding: .34em .46em;
+  font-size: .37em;
+  line-height: 1;
+  border-radius: .48em;
+}
+
+.landing .atlas-nav nav {
+  justify-content: center;
+  gap: clamp(10px, 1.48vw, 23px);
+}
+
+.landing .atlas-nav nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  white-space: nowrap;
+  font-size: .875rem;
+  font-weight: 700;
+}
+
+.landing .landing-nav {
+  gap: clamp(8px, 1.35vw, 19px);
+  white-space: nowrap;
+}
+
+.landing .landing-nav .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+.landing .atlas-nav :is(.btn, .nav-toggle) {
+  min-height: 44px;
+}
+
+.landing .book-cover {
+  margin-top: clamp(3px, 1vw, 14px);
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+}
+
+.landing .book-cover .book-copy h1 {
+  font-size: clamp(44px, 5.45vw, 78px);
+  line-height: 1.06;
+  letter-spacing: -.049em;
+  margin: 16px 0 22px;
+}
+
+.landing .book-copy p {
+  max-width: 39ch;
+  color: var(--text);
+  line-height: 1.6;
+  margin-block: 0;
+}
+
+.landing .book-copy .cover-actions {
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin-top: 24px;
+}
+
+.landing .book-copy .cover-actions a {
+  min-height: 48px;
+  white-space: nowrap;
+}
+
+.landing :is(.atlas-nav, .cover-actions) .btn-primary:hover {
+  background: var(--navy-600);
+  box-shadow: none;
+}
+
+@media (max-width: 1150px) {
+  .landing .atlas-nav .nav-toggle { justify-self: end; margin: 0; }
+  .landing .atlas-nav nav.is-open {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    gap: 0 20px;
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 760px) {
+  .landing .landing-header.atlas-nav { width: calc(100% - 32px); gap: 8px; padding-block: 8px; }
+  .landing .book-cover { grid-template-columns: 1fr; margin-top: 12px; }
+  .landing .book-cover .book-copy h1 { font-size: clamp(42px, 9.8vw, 64px); margin-block: 12px 20px; }
+  .landing .book-copy .cover-actions { margin-top: 18px; }
+}
+
+@media (max-width: 420px) {
+  .landing .landing-header.atlas-nav { width: calc(100% - 24px); gap: 6px; }
+  .landing .atlas-nav .lernova { font-size: 24px !important; }
+  .landing .landing-nav { gap: 6px; font-size: .8rem; }
+  .landing .landing-nav .btn { padding-inline: 9px; }
+}
+
+@media (max-width: 365px) {
+  .landing .landing-header.atlas-nav { grid-template-columns: minmax(0, 1fr) auto; }
+  .landing .landing-nav { grid-column: 1 / -1; justify-content: flex-end; }
+  .landing .book-cover { margin-top: 4px; }
+}

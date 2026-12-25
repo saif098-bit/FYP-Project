@@ -54,7 +54,7 @@ def _quiz(raw: Any) -> dict | None:
         if kind == "branch":
             mode = value.get("mode")
             hint = _text(value.get("hint"), 220)
-            setup = _text(value.get("setup"), 180) or ""
+            setup = _text(value.get("setup"), 600 if mode == "transfer" else 180) or ""
             consequences = value.get("consequences")
             if mode not in ("practice", "transfer") or not hint or not isinstance(consequences, list):
                 continue

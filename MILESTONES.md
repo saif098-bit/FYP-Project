@@ -44,3 +44,10 @@ Serve the built site in FastAPI TestClient, sign in as two synthetic readers and
 
 Validate the Compose configuration with placeholder values only. Launch the frontend preview in a temporary process and drive the mobile editor from a suggested title to an edited story brief with plot and setting. Only mocked suggestion requests are allowed. No deployment or provider calls.
 
+### 11 · Connect the cloud library and local generation worker
+
+Validate fresh and stale worker heartbeats, cloud queue handoff, Gmail transport fallback, and private callback isolation. The [hybrid deployment guide](HYBRID-DEPLOYMENT.md) covers hosted services and local worker startup.
+
+### 12 · Refine the landing page and personalize learner activities
+
+Build the frontend and test six Chrome viewport widths. Verify landing navigation and the original story editor, then exercise group setup, story-first ordering, personalized scenarios, clue-assisted retries, per-learner answer persistence, and legacy quizzes. Feed fixtures through the Veloura planner validator and quiz builder to check the two story questions and three detailed everyday challenges. Provider calls and live workflow publication are outside this run.

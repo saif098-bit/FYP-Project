@@ -8,6 +8,8 @@ import { LessonShowcase } from '../components/LessonShowcase'
 import { useAuth } from '../context/AuthContext'
 import { usePageMeta } from '../hooks/usePageMeta'
 
+import '../styles/landing-refinements.css'
+
 const sections = [['Sample lesson','showcase'],['Features','features'],['How it works','journey'],['For teachers','teachers'],['For parents','parents'],['About','about']]
 const features = [
   ['edit','Story ideas','Explore a theme or turn your own question into three editable story pitches.'],
@@ -28,7 +30,7 @@ export default function LandingPage(){
   const start=user?'/stories/new':'/register'
   return <div className="landing atlas" id="home">
     <a className="skip-link" href="#public-main">Skip to content</a>
-    <header className="landing-header atlas-nav"><Logo height={46}/><button className="nav-toggle" aria-expanded={open} aria-controls="site-menu" onClick={()=>setOpen(!open)}>Menu</button>
+    <header className="landing-header atlas-nav"><Logo height={54}/><button className="nav-toggle" aria-expanded={open} aria-controls="site-menu" onClick={()=>setOpen(!open)} type="button">Menu</button>
     <nav aria-label="Site" id="site-menu" className={open?'is-open':''}>{sections.map(([label,id])=><a key={id} href={'#'+id} onClick={()=>setOpen(false)}>{label}</a>)}</nav>
     <div className="landing-nav">{!user && <Link className="link" to="/login">Sign in</Link>}<Link className="btn btn-primary" to={user?'/dashboard':start}>{user?'Dashboard':'Get started'}</Link></div></header>
     <main id="public-main">

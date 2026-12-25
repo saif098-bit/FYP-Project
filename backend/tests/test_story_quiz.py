@@ -33,3 +33,15 @@ class StoryQuizTests(unittest.TestCase):
             scene, {**scene, "consequences": ["", "The cup stays outside."]},
         ]}})
         self.assertEqual(stored["quiz"]["activities"], [scene])
+
+    def test_transfer_retains_long_scenario_and_learner_marker(self):
+        setup = ("[learners] found a flat paper bridge in the library. They tried pushing a toy across it. "
+                 "The paper bent down between two books. There was another sheet on the desk. "
+                 "They wanted to test a shape that could hold the toy.")
+        self.assertGreater(len(setup), 180)
+        activity = {"kind": "branch", "mode": "transfer", "setup": setup,
+                    "prompt": "Which shape could support the toy?", "hint": "Remember how folds helped.",
+                    "options": ["A sheet with folds", "A flat sheet", "A torn strip"], "answer_index": 0,
+                    "consequences": ["The toy crossed.", "It bent.", "It tore."], "feedback": "Folds help."}
+        story = clean_story_content({"quiz": {"version": 1, "activities": [activity]}})
+        self.assertEqual(story["quiz"]["activities"][0]["setup"], setup)
