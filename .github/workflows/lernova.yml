@@ -47,7 +47,7 @@ jobs:
         working-directory: backend
         run: |
           python ../checks/api_check.py
-          python -m unittest tests.test_dispatch_policy tests.test_pure_helpers tests.test_story_quiz -v
+          python -m unittest tests.test_dispatch_policy tests.test_pure_helpers tests.test_story_quiz tests.test_story_ideas -v
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

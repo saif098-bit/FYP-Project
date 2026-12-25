@@ -8,6 +8,12 @@ Use a separate Neon project and private R2 bucket. Restore an authorized databas
 
 Configure Vercel with `CLOUD_LIBRARY=true`, `COOKIE_SECURE=true`, `FRONTEND_ORIGIN`, `SECRET_KEY`, `DATABASE_URL` (pooled Neon connection), `R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`, and `SMTP_FROM_EMAIL`. Store credentials in Vercel's secret settings. Use a Gmail refresh token authorized for `gmail.send`. Deploy from the repository root using `vercel.json`.
 
+### Story suggestions and directions
+
+To enable AI suggestions in the story editor, create a [Groq API key](https://console.groq.com/keys) and set it as a sensitive, server-side `GROQ_API_KEY` environment variable in the Vercel project. Select Production for the public site and Preview if you intend to test preview deployments. Leave `STORY_IDEAS_MODEL` unset to use the application default unless you need a different supported model. Keep the key out of Git and browser-exposed variables.
+
+Redeploy the affected environment after changing the variable. Sign in, open **Create Story**, enter a new topic and click **Suggest stories**. Select a returned suggestion and check that the next step offers plot directions. Repeat with a manually entered title and lesson to exercise the custom brief. Both API routes use the same key. These checks can run with the Docker worker off and do not require submitting a story for generation.
+
 ## Docker worker
 
 Run the existing n8n and media services first. Build the base image with `docker build -f deploy/Web.Dockerfile -t lernova-worker-base:local .`, then build the worker with `docker build -f .worker.Dockerfile --build-arg WORKER_BASE_IMAGE=lernova-worker-base:local -t lernova-cloud:worker .`.
