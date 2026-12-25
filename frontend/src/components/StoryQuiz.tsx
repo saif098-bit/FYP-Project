@@ -4,7 +4,7 @@ import { request } from '../api/client'
 import { Button } from './Button'
 
 import { newAttemptId } from '../utils/attempt'
-import { activitySequence, displayLearners, personalize, scenarioLines } from '../utils/quizActivities'
+import { activitySequence, displayLearners, personalize, scenarioParagraph } from '../utils/quizActivities'
 import '../styles/story-activities.css'
 
 interface Props {
@@ -148,7 +148,7 @@ export function StoryQuiz({ storyId, activities, sceneImage, onComplete }: Props
           {illustration && (selected !== null || reinforced) && <img src={illustration} alt="Revisit the scene to look for evidence" />}
           {activity.mode === 'transfer' && activity.setup
             ? <div className="activity-scenario" aria-label={`Scenario for ${displayLearners(learnerNames)}`}>
-                {scenarioLines(activity.setup, learnerNames).map((line, i) => <p key={i}>{line}</p>)}
+                <p>{scenarioParagraph(activity.setup, learnerNames)}</p>
               </div>
             : activity.setup && <p>{activity.setup}</p>}
         </div>

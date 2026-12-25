@@ -6,6 +6,35 @@ import {
   STEPS, clampPage, curiosityPrompt, filenameFromDisposition, isInProgress, loadStep, neighbourStep, pageProgress,
   parseStep, questionIsSafe, resolveMediaUrl, saveStep, selectSceneReplay, statusChipClass, stepIndex, storyFiles, withRetry,
 } from '../.test-build/utils/experience.js'
+import { personalize, scenarioParagraph, shortLearnerNames } from '../.test-build/utils/quizActivities.js'
+
+test('scenario names stay short and distinguish learners with a shared first name', () => {
+  assert.deepEqual(shortLearnerNames(['  Malik   Saifullah ', 'Muhammad Noman Nazir Qureshi']), ['Malik', 'Muhammad'])
+  assert.deepEqual(shortLearnerNames(['Muhammad Noman Nazir', 'Muhammad Ali Qureshi', 'Noor']), ['Muhammad Noman', 'Muhammad Ali', 'Noor'])
+  assert.deepEqual(shortLearnerNames(['Mia', 'Mia Noor']), ['Mia', 'Mia Noor'])
+  assert.deepEqual(shortLearnerNames(['نور فاطمہ', "Anne-Marie O’Neill"]), ['نور', 'Anne-Marie'])
+  assert.equal(personalize('What should [learners] do? Ask [learner].', ['Malik Saifullah', 'Noor Fatima']),
+    'What should Malik and Noor do? Ask Malik.')
+})
+
+test('saved scenarios become one paragraph with clear short names and consecutive subjects', () => {
+  const setup = 'A family put a puzzle on the kitchen table.\n[learners] found one piece under a cup.\n[learners] heard a timer ring.\n[learners] saw another piece by a plate.\n[learners] wanted to finish alone.\nA sibling asked to help.'
+  assert.equal(scenarioParagraph(setup, ['Malik Saifullah']),
+    'A family put a puzzle on the kitchen table. Malik found one piece under a cup. They heard a timer ring. They saw another piece by a plate. They wanted to finish alone. A sibling asked to help.')
+  assert.equal(scenarioParagraph('[learners] found a marble. [learners] was worried. A friend asked for help. [learners] returned it.', ['Malik Saifullah']),
+    'Malik found a marble. They were worried. A friend asked for help. Malik returned it.')
+  assert.equal(scenarioParagraph('[learners] met Dr. Khan. [learners] asked a question.', ['Mia Rose', 'Sam Lee']),
+    'Mia and Sam met Dr. Khan. Mia and Sam asked a question.')
+})
+
+test('paragraph personalization preserves questions, possessives, older text and saved inputs', () => {
+  const text = "[learners] found a leaf. It landed beside [learner]'s shoe. [learners] looked closely."
+  assert.equal(scenarioParagraph(text, ['Noor Fatima']), "Noor found a leaf. It landed beside Noor's shoe. Noor looked closely.")
+  assert.equal(scenarioParagraph('  A cup rolled.\n  A friend noticed. ', ['Malik Saifullah']),
+    'Imagine this happens to Malik. A cup rolled. A friend noticed.')
+  assert.equal(scenarioParagraph('', ['Malik Saifullah']), '')
+  assert.equal(text, "[learners] found a leaf. It landed beside [learner]'s shoe. [learners] looked closely.")
+})
 
 test('steps are in the required order', () => {
   assert.deepEqual(STEPS.map((s) => s.id), ['curious', 'watch', 'remember'])

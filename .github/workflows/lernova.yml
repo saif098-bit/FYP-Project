@@ -1,5 +1,5 @@
 name: Lernova cumulative checks
-run-name: "Phase 12 · Learner activities and landing refinement"
+run-name: "${{ contains(github.head_ref || github.ref_name, 'natural-scenario-paragraphs') && 'Scenario readability · Short names and natural paragraphs' || 'Phase 12 · Learner activities and landing refinement' }}"
 on:
   push:
     branches: ['phase-*']

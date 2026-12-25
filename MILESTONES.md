@@ -51,3 +51,11 @@ Validate fresh and stale worker heartbeats, cloud queue handoff, Gmail transport
 ### 12 · Refine the landing page and personalize learner activities
 
 Build the frontend and test six Chrome viewport widths. Verify landing navigation and the original story editor, then exercise group setup, story-first ordering, personalized scenarios, clue-assisted retries, per-learner answer persistence, and legacy quizzes. Feed fixtures through the Veloura planner validator and quiz builder to check the two story questions and three detailed everyday challenges. Provider calls and live workflow publication are outside this run.
+
+### Scenario readability follow-up
+
+The `fix/natural-scenario-paragraphs` branch renders each everyday setup as one continuous paragraph. Display names use the shortest distinct leading part of the entered learner names. Consecutive sentences with the same learner marker use gender-neutral pronouns, while saved learner identities and question text retain their original values.
+
+The inactive authoring template requests a coherent paragraph with relevant details, a clear decision and fewer repeated learner markers. Frontend regression tests cover long names, shared first names, Unicode names, possessives, older scenarios and the example reported during review. The Chrome fixture checks one, two and three learners, mobile and desktop layouts, answer persistence, clues and retries. These checks use saved or synthetic text.
+
+Readability guidance informed the use of familiar wording and short connected sentences. See [NN/g on readability and comprehension](https://www.nngroup.com/articles/legibility-readability-comprehension/). The paragraph and short-name conventions reflect the project review requirements.

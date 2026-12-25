@@ -9,6 +9,7 @@
     "rootDir": "src"
   },
   "include": [
-    "src/utils/experience.ts"
+    "src/utils/experience.ts",
+    "src/utils/quizActivities.ts"
   ]
 }

@@ -20,6 +20,8 @@ The user-facing brand is **Lernova AI**. Existing service, workflow, and directo
 
 These previews use sample data. The twelve branches below are cumulative verification milestones built on the already existing application. Open a branch to inspect its code or select **Runs** to check the latest result for its commit. [Detailed test scope](MILESTONES.md)
 
+The scenario readability follow-up uses short, distinct learner names and one connected paragraph for each everyday situation. Full entered names remain attached to activity results. The authoring template also asks for relevant details and clear pronoun references. [Implementation and test scope](MILESTONES.md#scenario-readability-follow-up)
+
 ### Phases 01–12
 
 | Branch | Added coverage | GitHub Actions |

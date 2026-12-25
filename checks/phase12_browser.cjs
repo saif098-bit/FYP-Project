@@ -8,7 +8,7 @@ const story = { id: 'fixture', title: 'The Paper Bridge', topic: 'Strength and s
 const choice = (prompt, options) => ({ kind: 'choice', prompt, options, answer_index: 0, feedback: 'That matches the story.' })
 const everyday = (place, action) => ({
   kind: 'branch', mode: 'transfer',
-  setup: `[learners] sat at the ${place}. There were two books. A flat page sagged between them. A small toy needed to cross. Someone offered another sheet.`,
+  setup: `[learners] sat at the ${place}. [learners] found two books. [learners] tried a flat page, but it sagged between them. A small toy needed to cross. Someone offered another sheet.`,
   prompt: `How could [learners] help the toy at the ${place}?`,
   options: [action, 'Use a flat page again', 'Pull the books farther apart'],
   answer_index: 0, hint: 'Think about what the folds did in the video.',
@@ -43,7 +43,7 @@ async function run() {
       if (path.endsWith('/activity-results')) {
         const body = route.request().postDataJSON()
         answers.push(body)
-        if (body.index === 0 && body.learner === 'Sam' && failFirstSave) {
+        if (body.index === 0 && body.learner === 'Sam Lee' && failFirstSave) {
           failFirstSave = false
           return route.fulfill({ status: 503, json: {} })
         }
@@ -86,7 +86,7 @@ async function run() {
     await page.getByRole('radio', { name: '2 learners' }).check()
     assert.equal(await page.getByRole('textbox', { name: /Learner \d name/ }).count(), 2)
     await page.getByRole('radio', { name: '3 learners' }).check()
-    for (const [i, name] of ['Mia', 'Sam', 'Noor'].entries()) {
+    for (const [i, name] of ['Mia Rose', 'Sam Lee', 'Noor Fatima'].entries()) {
       await page.getByRole('textbox', { name: `Learner ${i + 1} name or nickname` }).fill(name)
     }
     await page.getByRole('button', { name: 'Start activities' }).click()
@@ -96,7 +96,10 @@ async function run() {
       await page.getByRole('button', { name: 'Continue', exact: true }).click()
     }
     await page.getByText('How could Mia, Sam, and Noor help the toy at the classroom table?').waitFor()
-    assert.equal(await page.locator('.activity-scenario p').count(), 5)
+    assert.equal(await page.locator('.activity-scenario p').count(), 1)
+    const paragraph = await page.locator('.activity-scenario p').innerText()
+    assert.equal(paragraph, 'Mia, Sam, and Noor sat at the classroom table. They found two books. They tried a flat page, but it sagged between them. A small toy needed to cross. Someone offered another sheet.')
+    assert(!paragraph.includes('Mia Rose'))
     await page.getByRole('button', { name: 'Use a flat page again', exact: true }).click()
     await page.getByText('Use the clue if you need help deciding.').waitFor()
     await page.getByRole('button', { name: 'Look again and try' }).click()
@@ -112,6 +115,7 @@ async function run() {
     await page.getByRole('heading', { name: 'Mission complete' }).waitFor()
     assert.deepEqual([...new Set(answers.map(answer => answer.index))], [1, 2, 0, 3, 4])
     assert.equal(new Set(answers.map(answer => answer.attempt)).size, 3)
+    assert.deepEqual([...new Set(answers.map(answer => answer.learner))], ['Mia Rose', 'Sam Lee', 'Noor Fatima'])
     assert.equal(answers.filter(answer => answer.index === 0).length, 6)
     for (const answer of answers.filter(answer => answer.index === 0)) {
       assert.equal(answer.prompt, activities[0].prompt)
@@ -125,6 +129,32 @@ async function run() {
     await page.getByRole('button', { name: 'Start activities' }).click()
     await page.getByRole('button', { name: 'Show the story’s lesson' }).click()
     await page.getByText('Folds make paper stronger.').waitFor()
+    for (const names of [['Malik Saifullah'], ['Muhammad Noman Nazir Qureshi', 'Muhammad Ali Qureshi']]) {
+      await page.goto(base + '/stories/fixture/learn?step=quiz')
+      await page.getByRole('radio', { name: names.length === 1 ? '1 learner' : '2 learners', exact: true }).check()
+      for (const [position, name] of names.entries()) {
+        const label = names.length === 1 ? 'Name or nickname' : `Learner ${position + 1} name or nickname`
+        await page.getByRole('textbox', { name: label, exact: true }).fill(name)
+      }
+      await page.getByRole('button', { name: 'Start activities' }).click()
+      for (const option of ['A flat page', 'A counter']) {
+        await page.getByRole('button', { name: option, exact: true }).click()
+        await page.getByRole('button', { name: 'Continue', exact: true }).click()
+      }
+      const scenario = page.locator('.activity-scenario p')
+      await scenario.waitFor()
+      assert.equal(await scenario.count(), 1)
+      const expected = names.length === 1 ? 'Malik sat' : 'Muhammad Noman and Muhammad Ali sat'
+      assert((await scenario.innerText()).startsWith(expected))
+      assert(!(await scenario.innerText()).includes('Qureshi'))
+      for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 950 })
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+        if (process.env.LERNOVA_SCREENSHOT_DIR) {
+          await page.screenshot({ path: `${process.env.LERNOVA_SCREENSHOT_DIR}/scenario-${names.length}-learners-${width}.png`, fullPage: true })
+        }
+      }
+    }
     assert.deepEqual(errors, [])
     console.log('Group setup, question order, scenario guidance, retry persistence, and legacy quiz passed.')
   } finally {
