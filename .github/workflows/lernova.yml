@@ -1,5 +1,5 @@
 name: Lernova cumulative checks
-run-name: "Phase 13 · Logo refresh and scenario release"
+run-name: "Phase 14 · Visual review and selective redraw"
 on:
   push:
     branches: ['phase-*']
@@ -119,12 +119,16 @@ jobs:
           trap 'kill "$preview" 2>/dev/null || true' EXIT
           curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:4197/ -o /dev/null
           node checks/phase13_browser.cjs
+      - name: 14 · Visual review and selective redraw
+        run: |
+          node checks/visual_redraw.cjs
+          node checks/phase12_quiz.cjs
       - name: Publish ordered phase results
         run: |
           cat >> "$GITHUB_STEP_SUMMARY" <<'REPORT'
-          ## Lernova · Phases 01–13
+          ## Lernova · Phases 01–14
 
-          **13 of 13 checks passed** in this cumulative run. Select a phase to view its branch or the runs link to see its check history.
+          **14 of 14 checks passed** in this cumulative run. Select a phase to view its branch or the runs link to see its check history.
 
           | Phase | Check | Result | Run history |
           | :---: | --- | --- | --- |
@@ -141,8 +145,9 @@ jobs:
           | **11** | Hybrid cloud queue, heartbeat and callback isolation | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-11-hybrid-cloud) |
           | **12** | Responsive landing and personalized learning activities | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-12-learner-activities) |
           | **13** | New logo across the site and email templates | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-13-logo-refresh) |
+          | **14** | Visual review and selective redraw | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-14-visual-redraw) |
 
-          [Testing details](https://github.com/saif098-bit/FYP-Project/blob/phase-13-logo-refresh/MILESTONES.md) · [Project overview](https://github.com/saif098-bit/FYP-Project/tree/phase-13-logo-refresh)
+          [Testing details](https://github.com/saif098-bit/FYP-Project/blob/phase-14-visual-redraw/MILESTONES.md) · [Project overview](https://github.com/saif098-bit/FYP-Project/tree/phase-14-visual-redraw)
 
           AI suggestions, email delivery and workflow callbacks use test fixtures. The media test encodes and decodes a synthetic MP4.
           REPORT

@@ -44,6 +44,31 @@ async function run() {
   const [bad] = await validate(() => ({ first: () => ({ json: {} }) }),
     input(modelResponse({ ...plan, post_story_challenge: [{ ...challenges[0], setup: "Short." }, ...challenges.slice(1)] })), 0);
   assert.notEqual(bad.json.status, "PASS");
+  const replay = async (setup, attempt = 0) => {
+    const copy = structuredClone(plan);
+    copy.post_story_challenge[1].setup = setup;
+    return (await validate(lookups, input(modelResponse(copy)), attempt))[0].json;
+  };
+  for (const text of [
+    setup("library").replace("[learners]", "After lunch, they"),
+    setup("library").replace("[learners]", "Nia"),
+    setup("library").replace("They found", "[learners] found"),
+    setup("library").replace("[learners]", "[Learner]"),
+  ]) {
+    const repaired = await replay(text);
+    assert.equal(repaired.status, "PASS");
+    const result = repaired.data.post_story_challenge[1].setup;
+    assert.equal(result.split("[learners]").length, 2);
+    assert.deepEqual((await replay(result)).data, repaired.data);
+  }
+  assert.match((await replay("The paper bent."))._story_retry, /post_story_challenge\[1\]/);
+  const fallback = (await replay("The paper bent.", 2)).data.post_story_challenge[1];
+  for (const choice of fallback.choices) {
+    assert(fallback.setup.includes(choice.text));
+    assert(!fallback.setup.includes(choice.consequence));
+  }
+  await assert.rejects(replay("A. B. C. D. E. F. G.", 2), /5 or 6 sentences/);
+  await assert.rejects(replay("x".repeat(601), 2), /600 characters/);
   const [built] = await evaluate("Build Story Quiz")(lookups, input({}));
   const quiz = built.json.quiz;
   assert.deepEqual(quiz.activities.map(activity => activity.mode), ["practice", "practice", "transfer", "transfer", "transfer"]);

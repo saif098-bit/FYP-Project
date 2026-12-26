@@ -27,3 +27,18 @@ docker run -d --name lernova-cloud-worker --restart unless-stopped --network con
 The worker binds to n8n's internal loopback and requires a signed job token for callbacks. It leaves the original host callback listener available. Keep its persistent volume for in-flight uploads. If the n8n container is **recreated**, recreate the worker against the new container after active jobs finish. The shared namespace and callback port were verified with the current Veloura workflow.
 
 With Docker off, signed R2 links keep existing cloud media available. Vercel declines new generation after the heartbeat expires. Monitor Neon compute usage while leaving Docker on since the worker also checks for pending uploads. Hosted credentials and live services are unnecessary for branch CI.
+## Failure and manual stop notifications
+
+Run the status router on the same Docker network namespace as the worker. The production workflow sends SS Report Failure to the loopback URL http://127.0.0.1:8097/failure. The relay reads the original StorySpark Webhook payload from the n8n SQLite volume and selects the cloud or local callback from a fixed allowlist. Only terminal parent webhook executions of velouraFinal163 are eligible. Keep the existing webhook header credential on SS Report Failure.
+
+The independent scan runs about every two seconds. It catches cancellations, crashes and missed error notifications. Errors allow a four-second window for the main notification. Fallback delivery uses the original attempt-specific token. Both paths use existing application endpoints. The UI shows a retryable failure for a stopped generation. A transient outage increases the retry interval up to 60 seconds. The browser may take another six seconds to refresh.
+
+Build after the cloud worker image is available. Run from the project root in PowerShell. Keep the first monitored execution ID fixed across restarts of this installation. For a different database use the first new execution ID at installation and a fresh receipts volume.
+
+```powershell
+docker build --network none -t lernova-status:1 deploy/status-router
+Get-Content checks/status_router.py -Raw | docker run --rm -i --network none --read-only --tmpfs /tmp --cap-drop ALL --entrypoint python lernova-status:1 -B -
+docker run -d --name lernova-status-router --restart unless-stopped --network container:n8n --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,size=2m --memory 384m --cpus 0.4 --mount type=volume,source=n8n_data,target=/history,readonly --mount type=volume,source=lernova-status-receipts,target=/state -e FIRST_EXECUTION=2227 lernova-status:1
+```
+
+Keep the n8n data volume private. The router requires read-only access to execution history including job credentials. It stores only acknowledged execution IDs in lernova-status-receipts. Never expose the relay port or publish the history volume. Retain failed and stopped executions until delivery. If n8n is recreated, recreate the router and worker together against its new network namespace. After restarting n8n separately, restart those two dependent containers and verify connectivity from n8n. Check router health with Docker and look for pending retry warnings. A full Docker shutdown delays delivery until services are back online. The existing stale-job timeout covers missing execution data.
