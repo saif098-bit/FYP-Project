@@ -154,17 +154,41 @@ def transfer(job_id):
     from .generation_models import GenerationJob
     with SessionLocal() as db:
         sid=db.scalar(select(GenerationJob.story_id).where(GenerationJob.id==job_id))
-        if not sid or not db.scalar(select(Story).where(Story.id==sid).with_for_update()):
+        story = db.scalar(select(Story).where(Story.id==sid).with_for_update()) if sid else None
+        if not story:
             return
-        job=db.get(GenerationJob,job_id)
-        if not job or job.status!="completed" or (job.result or {}).get("r2_state")!="pending":
+        job=db.get(GenerationJob,job_id,with_for_update=True)
+        if not job or job.status not in ("running","completed") or (job.result or {}).get("r2_state")!="pending":
+            return
+        publishing = job.status == "running"
+        if publishing and (not gen_settings.cloud_worker or story.user_id != job.user_id or story.status != "generating"):
             return
         assets=db.scalars(select(StoryAsset).where(StoryAsset.job_id==job.id)).all()
-        if not assets or any(cloud(a) or a.user_id!=job.user_id or a.story_id!=sid for a in assets):
-            return
-        staged=promote(db,assets)
+        valid = assets and all(not cloud(a) and a.user_id==job.user_id and a.story_id==sid for a in assets)
+        if publishing:
+            valid = (valid and sum(a.kind=="video" for a in assets)==1
+                     and sum(a.kind=="comic_page" for a in assets)==job.result["page_count"]
+                     and sum(a.kind=="scene_image" for a in assets)==job.result["scene_image_count"]
+                     and sum(a.kind=="intro_page" for a in assets)==job.result["intro_page_count"]
+                     and any(a.kind=="cover" for a in assets)==job.result["has_cover"])
+        staged=promote(db,assets) if valid else []
         attempts=(job.result or {}).get("r2_attempts",0)+1
         state="uploaded" if staged else ("fallback" if attempts>=3 else "pending")
+        if publishing:
+            from .models import utcnow
+            job.last_heartbeat_at = utcnow()
+            if staged:
+                story.status = job.status = "completed"
+                story.updated_at = job.finished_at = job.last_heartbeat_at
+                job.message = None
+            elif state == "fallback":
+                from .generation_service import fail_job
+                state = "upload_failed"
+                fail_job(db,job,stage=job.current_stage,code="cloud_upload_failed",
+                         message="We couldn't save the video and comic online. Please contact support to recover the files.",
+                         retryable=False)
+            else:
+                job.message = "Retrying the upload of your video and comic..."
         job.result={**job.result,"r2_state":state,"r2_attempts":attempts}
         db.commit()
         cleanup(staged)
@@ -178,7 +202,8 @@ def resume(stop):
     while not stop.is_set():
         try:
             with SessionLocal() as db:
-                ids=db.scalars(select(GenerationJob.id).where(GenerationJob.status=="completed",
+                statuses = ("completed","running") if gen_settings.cloud_worker else ("completed",)
+                ids=db.scalars(select(GenerationJob.id).where(GenerationJob.status.in_(statuses),
                     GenerationJob.result["r2_state"].as_string()=="pending")).all()
             for jid in ids:
                 if stop.is_set(): return

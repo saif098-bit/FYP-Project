@@ -8,9 +8,9 @@ The user-facing brand is **Lernova AI**. Existing service, workflow, and directo
 
 ## Review the project
 
-**[View phases 01–13 in order](#phases-0113)** · [Latest cumulative checks](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-13-logo-refresh)
+**[View phases 01–15 in order](#phases-0115)** · [Latest cumulative checks](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-15-story-continuity)
 
-[![Cumulative CI](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml/badge.svg?branch=phase-13-logo-refresh)](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml)
+[![Cumulative CI](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml/badge.svg?branch=phase-15-story-continuity)](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml)
 
 ![Lernova home page with an illustrated storybook](docs/screens/Lernova.jpg)
 
@@ -18,11 +18,11 @@ The user-facing brand is **Lernova AI**. Existing service, workflow, and directo
 | --- | --- |
 | ![Four-step story editor](docs/screens/Story-studio.jpg) | ![Admin overview using synthetic data](docs/screens/Admin-overview.jpg) |
 
-These previews use sample data. The thirteen branches below are cumulative verification milestones built on the already existing application. Open a branch to inspect its code or select **Runs** to check the latest result for its commit. [Detailed test scope](MILESTONES.md)
+These previews use sample data. The fifteen branches below are cumulative verification milestones built on the already existing application. Open a branch to inspect its code or select **Runs** to check the latest result for its commit. [Detailed test scope](MILESTONES.md)
 
 The scenario readability follow-up uses short, distinct learner names and one connected paragraph for each everyday situation. Full entered names remain attached to activity results. The authoring template also asks for relevant details and clear pronoun references. [Implementation and test scope](MILESTONES.md#scenario-readability-follow-up)
 
-### Phases 01–13
+### Phases 01–15
 
 | Branch | Added coverage | GitHub Actions |
 | --- | --- | --- |
@@ -39,6 +39,8 @@ The scenario readability follow-up uses short, distinct learner names and one co
 | [phase-11-hybrid-cloud](https://github.com/saif098-bit/FYP-Project/tree/phase-11-hybrid-cloud) | Vercel, Neon, private R2, Gmail API and the local generation worker | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-11-hybrid-cloud) |
 | [phase-12-learner-activities](https://github.com/saif098-bit/FYP-Project/tree/phase-12-learner-activities) | Responsive landing refinements, group activities and Veloura quiz validation | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-12-learner-activities) |
 | [phase-13-logo-refresh](https://github.com/saif098-bit/FYP-Project/tree/phase-13-logo-refresh) | Supplied logo kit, email branding and responsive logo placement | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-13-logo-refresh) |
+| [phase-14-visual-redraw](https://github.com/saif098-bit/FYP-Project/tree/phase-14-visual-redraw) | Evidence-based review and selective scene redraw | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-14-visual-redraw) |
+| [phase-15-story-continuity](https://github.com/saif098-bit/FYP-Project/tree/phase-15-story-continuity) | Character references across redraws and verified cloud delivery | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-15-story-continuity) |
 
 ### What the checks demonstrate
 

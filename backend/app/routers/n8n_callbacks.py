@@ -54,7 +54,7 @@ def get_callback_job(job_id: str, request: Request, db: Session = Depends(get_db
 
 
 def _require_active(job: GenerationJob) -> None:
-    if job.status not in JOB_ACTIVE:
+    if job.status not in JOB_ACTIVE or (job.result or {}).get("r2_state") == "pending":
         raise api_error(409, "job_not_active", f"This job is {job.status}; it no longer accepts updates.")
 
 
@@ -178,7 +178,7 @@ def post_complete(
     job: GenerationJob = Depends(get_callback_job),
     db: Session = Depends(get_db),
 ):
-    if job.status == "completed":
+    if job.status == "completed" or (job.result or {}).get("r2_state") == "pending":
         return job_to_out(job)  # idempotent: n8n may retry this call
     _require_active(job)
 
@@ -206,10 +206,15 @@ def post_complete(
 
     now = utcnow()
     from .. import cloud_media
-    job.status = "completed"
-    job.finished_at = now
+    # Only the Docker worker can read staged files. Vercel must wait for
+    # the verified R2 paths and PDF to be committed together.
+    publishing = gen_settings.cloud_worker
+    if publishing and not cloud_media.bucket:
+        raise api_error(503, "storage_unavailable", "Story storage is unavailable.")
+    job.status = "running" if publishing else "completed"
+    job.finished_at = None if publishing else now
     job.last_heartbeat_at = now
-    job.message = None
+    job.message = "Saving and checking your video and comic..." if publishing else None
     job.result = {
         **({"r2_state":"pending"} if cloud_media.bucket else {}),
         "scene_count": body.scene_count,
@@ -223,7 +228,7 @@ def post_complete(
     }
     story = _story(db, job)
     if story:
-        story.status = "completed"
+        story.status = "generating" if publishing else "completed"
         story.updated_at = now
     db.commit()
     if cloud_media.bucket:
@@ -239,7 +244,7 @@ def post_fail(
     job: GenerationJob = Depends(get_callback_job),
     db: Session = Depends(get_db),
 ):
-    if job.status == "failed":
+    if job.status == "failed" or (job.result or {}).get("r2_state") == "pending":
         return job_to_out(job)  # idempotent
     if job.status == "completed":
         raise api_error(409, "job_not_active", "This job already completed.")
@@ -286,6 +291,8 @@ def post_execution_failure(
     )
     if job is None:
         raise api_error(404, "job_not_found", "No active job belongs to this execution.")
+    if (job.result or {}).get("r2_state") == "pending":
+        return job_to_out(job)
     where = f"Step \"{body.node}\" failed" if body.node else "The workflow stopped"
     detail = f": {body.message}" if body.message else "."
     if body.message == "image_provider_moderation" and job.attempt < job.max_attempts:

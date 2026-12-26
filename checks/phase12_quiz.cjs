@@ -39,6 +39,41 @@ const modelResponse = content => ({
 
 async function run() {
   const validate = evaluate("Check Story Response");
+  const request = new Function('$json','return (' + parameters('Prepare Story Planner model request').assignments.assignments[0].value.slice(3,-2) + ')');
+  for (const retry of ['', 'Check the scene outline']) {
+    const message = request({topic:'A picnic',_story_retry:retry}).messages[0].content;
+    const shape = JSON.parse(message.match(/JSON shape[^\n]*?: (\{.*\})\nCover/)[1]);
+    assert.equal(shape.scene_outline.length,5);
+    assert.equal(shape.post_story_challenge.length,3);
+    assert(shape.post_story_challenge.every(t=>t.choices.length===3));
+  }
+  const repeated=structuredClone(plan);
+  repeated.scene_outline[2]='Should Nia fold the paper or leave it flat?';
+  repeated.scene_outline[3]='Nia must decide whether to test the bridge or start over.';
+  repeated.post_story_challenge.forEach((t,i)=>{
+    t.question=i===0?'What should they do next?':'WHAT should they do next!';
+    t.setup=t.setup.replace('walked to the', 'built a model in the');
+  });
+  const [fixed]=await validate(lookups,input(modelResponse(repeated)),2);
+  assert.equal(fixed.json.status,'PASS');
+  const repaired=fixed.json.data.post_story_challenge;
+  assert.equal(new Set(repaired.map(t=>t.question.toLowerCase())).size,3);
+  for(const [i,t] of repaired.entries()){
+    assert.deepEqual(t.choices,repeated.post_story_challenge[i].choices);
+    assert.equal(t.hint,repeated.post_story_challenge[i].hint);
+    assert.equal(t.setup,repeated.post_story_challenge[i].setup);
+    assert(t.question.length<=240);
+  }
+  const duplicate=structuredClone(repeated);
+  duplicate.post_story_challenge[1].setup=duplicate.post_story_challenge[0].setup;
+  assert((await validate(lookups,input(modelResponse(duplicate)),0))[0].json._story_retry);
+  const incomplete=structuredClone(repeated);
+  incomplete.scene_outline.pop();
+  assert((await validate(lookups,input(modelResponse(incomplete)),0))[0].json._story_retry);
+  incomplete.scene_outline=plan.scene_outline.slice();
+  incomplete.scene_outline[2]='Nia sits quietly.';
+  assert((await validate(lookups,input(modelResponse(incomplete)),0))[0].json._story_retry);
+
   const [pass] = await validate(() => ({ first: () => ({ json: {} }) }), input(modelResponse(plan)), 0);
   assert.equal(pass.json.status, "PASS");
   const [bad] = await validate(() => ({ first: () => ({ json: {} }) }),

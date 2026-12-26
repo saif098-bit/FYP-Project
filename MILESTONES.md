@@ -65,3 +65,15 @@ Readability guidance informed the use of familiar wording and short connected se
 Use the supplied vector wordmark throughout the shared website logo and its reversed variant on the dark administrator sidebar. Replace browser icons, app icons, social artwork and compatibility image paths with the supplied artwork. The shared email shell embeds the matching PNG in registration, password reset, administrator OTP and account-change messages.
 
 Verify logo proportions, loading and layout on the landing page, sign-in, registration, dashboard and admin portal at four screen widths. Compose all four email types with mocked delivery and verify the embedded artwork. The cumulative run also exercises the scenario paragraph and short-name changes from the preceding follow-up. Generation and real email delivery are excluded from these checks.
+
+### 14 · Visual review and selective redraw
+
+Compare each scene with its cast, action and setting. Retry incomplete reviews independently. Carry the scene ID, observed issue and requested correction into each edit. When attempts run out, record warnings for the selected image.
+
+### 15 · Character continuity and verified delivery
+
+Each image request uses the corresponding character references in scene order. The first edit can use the existing image and up to two character references. A three-character repair or identity correction uses all original characters in a fresh composition. Automated checks cover reordered casts, prompt length and the references attached to each attempt. They cannot measure artistic quality.
+
+Cloud jobs remain in progress until R2 confirms the media and PDF. The worker retries temporary database name-resolution errors and allows a 15-minute recovery window after startup or a long pause. Keep the generation host online and awake during a run. After three unsuccessful upload attempts the worker reports failure and retains staged files. Local-only generation retains its original completion behavior.
+
+Run node checks/continuity.cjs and the backend test_cloud_publish suite before release. For live acceptance, submit a new story through the site, verify that it completes without intervention, then inspect all scenes, the comic PDF, playback and five activities. CI runs isolated tests and never submits a paid generation.

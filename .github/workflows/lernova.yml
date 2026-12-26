@@ -1,5 +1,5 @@
 name: Lernova cumulative checks
-run-name: "Phase 14 · Visual review and selective redraw"
+run-name: "Phase 15 · Character continuity and verified delivery"
 on:
   push:
     branches: ['phase-*']
@@ -123,12 +123,16 @@ jobs:
         run: |
           node checks/visual_redraw.cjs
           node checks/phase12_quiz.cjs
+      - name: 15 · Character continuity and verified delivery
+        run: |
+          node checks/continuity.cjs
+          python -m unittest discover -s backend/tests -p test_cloud_publish.py -v
       - name: Publish ordered phase results
         run: |
           cat >> "$GITHUB_STEP_SUMMARY" <<'REPORT'
-          ## Lernova · Phases 01–14
+          ## Lernova · Phases 01–15
 
-          **14 of 14 checks passed** in this cumulative run. Select a phase to view its branch or the runs link to see its check history.
+          **15 of 15 checks passed** in this cumulative run. Select a phase to view its branch or the runs link to see its check history.
 
           | Phase | Check | Result | Run history |
           | :---: | --- | --- | --- |
@@ -146,8 +150,9 @@ jobs:
           | **12** | Responsive landing and personalized learning activities | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-12-learner-activities) |
           | **13** | New logo across the site and email templates | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-13-logo-refresh) |
           | **14** | Visual review and selective redraw | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-14-visual-redraw) |
+          | **15** | Character continuity and verified delivery | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-15-story-continuity) |
 
-          [Testing details](https://github.com/saif098-bit/FYP-Project/blob/phase-14-visual-redraw/MILESTONES.md) · [Project overview](https://github.com/saif098-bit/FYP-Project/tree/phase-14-visual-redraw)
+          [Testing details](https://github.com/saif098-bit/FYP-Project/blob/phase-15-story-continuity/MILESTONES.md) · [Project overview](https://github.com/saif098-bit/FYP-Project/tree/phase-15-story-continuity)
 
           AI suggestions, email delivery and workflow callbacks use test fixtures. The media test encodes and decodes a synthetic MP4.
           REPORT
