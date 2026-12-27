@@ -8,7 +8,7 @@ The user-facing brand is **Lernova AI**. Existing service, workflow, and directo
 
 ## Review the project
 
-**[View phases 01–17 in order](#phases-0117)** · [Latest cumulative checks](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Amain)
+**[View phases 01–18 in order](#phases-0118)** · [Latest cumulative checks](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Amain)
 
 [![Cumulative CI](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml/badge.svg?branch=main)](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml)
 
@@ -22,7 +22,7 @@ These previews use sample data. The fifteen branches below are cumulative verifi
 
 The scenario readability follow-up uses short, distinct learner names and one connected paragraph for each everyday situation. Full entered names remain attached to activity results. The authoring template also asks for relevant details and clear pronoun references. [Implementation and test scope](MILESTONES.md#scenario-readability-follow-up)
 
-### Phases 01–17
+### Phases 01–18
 
 | Branch | Added coverage | GitHub Actions |
 | --- | --- | --- |
@@ -43,6 +43,7 @@ The scenario readability follow-up uses short, distinct learner names and one co
 | [phase-15-story-continuity](https://github.com/saif098-bit/FYP-Project/tree/phase-15-story-continuity) | Character references across redraws and verified cloud delivery | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-15-story-continuity) |
 | [phase-16-dragon-progress](https://github.com/saif098-bit/FYP-Project/tree/phase-16-dragon-progress) | Dragon L, solo scenarios and progress charts | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-16-dragon-progress) |
 | [phase-17-automatic-deploy](https://github.com/saif098-bit/FYP-Project/tree/phase-17-automatic-deploy) | Tested main releases to Vercel | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-17-automatic-deploy) |
+| [phase-18-planner-recovery](https://github.com/saif098-bit/FYP-Project/tree/phase-18-planner-recovery) | Story planner JSON recovery | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-18-planner-recovery) |
 
 ### What the checks demonstrate
 

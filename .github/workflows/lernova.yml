@@ -1,5 +1,5 @@
 name: Lernova cumulative checks
-run-name: "Phase 17 · Tested main releases to Vercel"
+run-name: "Phase 18 · Story planner JSON recovery"
 on:
   push:
     branches: ['phase-*', 'main']
@@ -138,12 +138,14 @@ jobs:
           node checks/phase16_browser.cjs
       - name: 17 · Production deployment safeguards
         run: node --test checks/release.test.mjs
+      - name: 18 · Story planner recovery and error routing
+        run: node checks/phase18_planner.cjs
       - name: Publish ordered phase results
         run: |
           cat >> "$GITHUB_STEP_SUMMARY" <<'REPORT'
-          ## Lernova · Phases 01–17
+          ## Lernova · Phases 01–18
 
-          **17 of 17 checks passed** in this cumulative run. Select a phase to view its branch or the runs link to see its check history.
+          **18 of 18 checks passed** in this cumulative run. Select a phase to view its branch or the runs link to see its check history.
 
           | Phase | Check | Result | Run history |
           | :---: | --- | --- | --- |
@@ -164,6 +166,7 @@ jobs:
           | **15** | Character continuity and verified delivery | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-15-story-continuity) |
           | **16** | Dragon L, solo scenarios and progress charts | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-16-dragon-progress) |
           | **17** | Tested main releases to Vercel | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-17-automatic-deploy) |
+          | **18** | Story planner JSON recovery | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-18-planner-recovery) |
 
           [Testing details](https://github.com/saif098-bit/FYP-Project/blob/main/MILESTONES.md) · [Project overview](https://github.com/saif098-bit/FYP-Project/tree/main)
 

@@ -47,6 +47,21 @@ async function run() {
     assert.equal(shape.post_story_challenge.length,3);
     assert(shape.post_story_challenge.every(t=>t.choices.length===3));
   }
+  const malformed = {statusCode:400, _provider:'Groq', body:{error:{code:'json_validate_failed',failed_generation:'private malformed output'}}};
+  for (const index of [0,1]) {
+    const [retry] = await validate(lookups,input(malformed),index);
+    assert.equal(retry.json.story_id, 'phase-12');
+    assert.equal(retry.json._senseDelay, 1);
+    assert(!retry.json.status);
+    assert(!JSON.stringify(retry).includes('private malformed output'));
+    assert(request(retry.json).messages.some(m=>m.content.includes(retry.json._story_retry)));
+  }
+  await assert.rejects(validate(lookups,input(malformed),2),/three attempts/);
+  for (const statusCode of [400,401,403]) {
+    await assert.rejects(validate(lookups,input({statusCode,_provider:'Groq',body:{error:{code:'invalid_request_error'}}}),0),/Check the Groq credential/);
+  }
+  assert.equal((await validate(lookups,input(modelResponse(plan)),1))[0].json.status,'PASS');
+
   const repeated=structuredClone(plan);
   repeated.scene_outline[2]='Should Nia fold the paper or leave it flat?';
   repeated.scene_outline[3]='Nia must decide whether to test the bridge or start over.';
