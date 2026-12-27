@@ -1,8 +1,8 @@
 name: Lernova cumulative checks
-run-name: "Phase 16 · Dragon L, solo scenarios and progress charts"
+run-name: "Phase 17 · Tested main releases to Vercel"
 on:
   push:
-    branches: ['phase-*']
+    branches: ['phase-*', 'main']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -136,12 +136,14 @@ jobs:
           trap 'kill "$preview" 2>/dev/null || true' EXIT
           curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:4197/ -o /dev/null
           node checks/phase16_browser.cjs
+      - name: 17 · Production deployment safeguards
+        run: node --test checks/release.test.mjs
       - name: Publish ordered phase results
         run: |
           cat >> "$GITHUB_STEP_SUMMARY" <<'REPORT'
-          ## Lernova · Phases 01–16
+          ## Lernova · Phases 01–17
 
-          **16 of 16 checks passed** in this cumulative run. Select a phase to view its branch or the runs link to see its check history.
+          **17 of 17 checks passed** in this cumulative run. Select a phase to view its branch or the runs link to see its check history.
 
           | Phase | Check | Result | Run history |
           | :---: | --- | --- | --- |
@@ -161,8 +163,38 @@ jobs:
           | **14** | Visual review and selective redraw | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-14-visual-redraw) |
           | **15** | Character continuity and verified delivery | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-15-story-continuity) |
           | **16** | Dragon L, solo scenarios and progress charts | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-16-dragon-progress) |
+          | **17** | Tested main releases to Vercel | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-17-automatic-deploy) |
 
-          [Testing details](https://github.com/saif098-bit/FYP-Project/blob/phase-16-dragon-progress/MILESTONES.md) · [Project overview](https://github.com/saif098-bit/FYP-Project/tree/phase-16-dragon-progress)
+          [Testing details](https://github.com/saif098-bit/FYP-Project/blob/main/MILESTONES.md) · [Project overview](https://github.com/saif098-bit/FYP-Project/tree/main)
 
           AI suggestions, email delivery and workflow callbacks use test fixtures. The media test encodes and decodes a synthetic MP4.
           REPORT
+
+  deploy:
+    needs: verify
+    if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: lernova-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare isolated source and pinned CLI
+        run: |
+          mkdir -p "$RUNNER_TEMP/source"
+          git archive "$GITHUB_SHA" | tar -x -C "$RUNNER_TEMP/source"
+          npm install --prefix "$RUNNER_TEMP/cli" --no-audit --no-fund vercel@69.10.0
+      - name: Build, verify and promote Lernova
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+        run: node deploy/release.mjs

@@ -81,3 +81,9 @@ Run node checks/continuity.cjs and the backend test_cloud_publish suite before r
 ## Phase 16 · Dragon L, solo scenarios and progress charts
 
 Check the four embedded email logos and responsive brand placement, replay single and group scenarios, and verify filtered outcomes and daily totals in Chrome. Each learner contributes only their latest result per story and question. The seven calendar days end on the latest matching result. No stored responses are rewritten.
+
+## Phase 17 · Automatic Vercel releases
+
+Phase branches, pull requests to main and manual runs only test. A push to main must pass the entire verification job. The serialized release job checks the main SHA before building and again before promotion. It uses the repository Actions secrets VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID. Keep the Vercel Git integration disconnected. Only trusted maintainers should have write access.
+
+The first automation-only update from Phase 16 builds without changing the live alias. Subsequent successful main pushes stage the tested commit and promote it. The release verifies the public API and website and attempts to restore the previous deployment if health checks fail. Inspect the Actions log and Vercel alias if promotion or recovery cannot be confirmed. Rerun a failed main push job after correcting external issues. Docker, n8n, storage and database migrations are outside this release job.
