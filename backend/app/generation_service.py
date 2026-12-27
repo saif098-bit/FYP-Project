@@ -135,13 +135,14 @@ def _claim_next() -> tuple[uuid.UUID, dict] | None:
             return None
         story = db.get(Story, job.story_id)
         snap = job.input_snapshot or {}
+        from .lesson_quality import guided_notes
         payload = build_job_payload(
             job_id=job.id, story_id=job.story_id, attempt=job.attempt,
             title=snap.get("title") or (story.title if story else ""),
             topic=snap.get("topic") or (story.topic if story else ""),
             age_group=snap.get("age_group") or (story.age_group if story else ""),
             learning_objectives=snap.get("learning_objectives") or [],
-            notes=snap.get("notes"),
+            notes=guided_notes(snap.get("notes")),
             callback_base_url=gen_settings.n8n_callback_base_url,
             token=make_job_token(gen_settings.n8n_callback_secret, job.id, job.attempt),
         )

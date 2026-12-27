@@ -91,3 +91,9 @@ The first automation-only update from Phase 16 builds without changing the live 
 ## Phase 18 · Story planner JSON recovery
 
 A provider HTTP 400 with json_validate_failed enters the existing three-attempt planning loop. The retry carries the original brief and corrective guidance without copying the rejected output. Other client errors remain terminal. Check the retry path, model request, final limit and unchanged quiz rules with node checks/phase18_planner.cjs and node checks/phase12_quiz.cjs. The production n8n revision is published separately from the web release.
+
+## Phase 19 · Story reliability and visual continuity
+
+The active workflow template uses the character bible and recurring prop descriptions for illustration, review and correction. The image operation checks incomplete responses and retries within limits. Successful images are retained. The planner repairs weak or repeated scenarios when a lesson is supplied. Quiz construction compares answer text before shuffling choices and their feedback. The worker checks new quiz content at completion. Older saved activities are unchanged.
+
+Run node checks/phase19.cjs, node checks/phase12_quiz.cjs, node checks/continuity.cjs, node n8n/check-cloudflare-recovery.cjs and python checks/sync_lesson_cards.py. After editing the shared activity cards, regenerate the template with python checks/sync_lesson_cards.py --write. These are offline checks. Assess actual illustrations separately. The worker, image operation and n8n template require a separate release.

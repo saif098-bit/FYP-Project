@@ -215,6 +215,7 @@ def post_complete(
     job.finished_at = None if publishing else now
     job.last_heartbeat_at = now
     job.message = "Saving and checking your video and comic..." if publishing else None
+    from ..lesson_quality import refine
     job.result = {
         **({"r2_state":"pending"} if cloud_media.bucket else {}),
         "scene_count": body.scene_count,
@@ -224,7 +225,7 @@ def post_complete(
         "video_duration_seconds": body.video_duration_seconds,
         "has_cover": any(a.kind == "cover" for a in assets),
         "warnings": body.warnings,
-        "content": body.content,  # story text for the app screens; None if n8n sent nothing usable
+        "content": refine(body.content, getattr(job, "input_snapshot", None), job.story_id) if body.content else None,
     }
     story = _story(db, job)
     if story:

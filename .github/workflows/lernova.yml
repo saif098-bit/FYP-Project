@@ -1,5 +1,5 @@
 name: Lernova cumulative checks
-run-name: "Phase 18 · Story planner JSON recovery"
+run-name: "Phase 19 · Story reliability and visual continuity"
 on:
   push:
     branches: ['phase-*', 'main']
@@ -139,13 +139,20 @@ jobs:
       - name: 17 · Production deployment safeguards
         run: node --test checks/release.test.mjs
       - name: 18 · Story planner recovery and error routing
-        run: node checks/phase18_planner.cjs
+        run: |
+          node checks/phase18_planner.cjs
+      - name: 19 · Character and prop consistency, quiz repair and image recovery
+        run: |
+          python checks/sync_lesson_cards.py
+          node checks/phase19.cjs
+          node n8n/check-cloudflare-recovery.cjs
+          python -m unittest discover -s backend/tests -p test_lesson_quality.py -v
       - name: Publish ordered phase results
         run: |
           cat >> "$GITHUB_STEP_SUMMARY" <<'REPORT'
-          ## Lernova · Phases 01–18
+          ## Lernova · Phases 01–19
 
-          **18 of 18 checks passed** in this cumulative run. Select a phase to view its branch or the runs link to see its check history.
+          **19 of 19 checks passed** in this cumulative run. Select a phase to view its branch or the runs link to see its check history.
 
           | Phase | Check | Result | Run history |
           | :---: | --- | --- | --- |
@@ -167,6 +174,7 @@ jobs:
           | **16** | Dragon L, solo scenarios and progress charts | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-16-dragon-progress) |
           | **17** | Tested main releases to Vercel | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-17-automatic-deploy) |
           | **18** | Story planner JSON recovery | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-18-planner-recovery) |
+          | **19** | [phase-19-story-reliability](https://github.com/saif098-bit/FYP-Project/tree/phase-19-story-reliability) | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-19-story-reliability) |
 
           [Testing details](https://github.com/saif098-bit/FYP-Project/blob/main/MILESTONES.md) · [Project overview](https://github.com/saif098-bit/FYP-Project/tree/main)
 

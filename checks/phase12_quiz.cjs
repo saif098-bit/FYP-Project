@@ -82,6 +82,25 @@ async function run() {
   const duplicate=structuredClone(repeated);
   duplicate.post_story_challenge[1].setup=duplicate.post_story_challenge[0].setup;
   assert((await validate(lookups,input(modelResponse(duplicate)),0))[0].json._story_retry);
+  // A live job includes its learning objective. Repair broken scenarios without
+  // throwing away the rest of the plan or changing unrelated assessments.
+  for (const goal of ['Share fairly', 'Tell the truth', 'Compare paper shapes']) {
+    const live = () => ({first:()=>({json:{learning_objective:goal}})});
+    for (const attempt of [0,1,2]) {
+      const fixture = structuredClone(duplicate);
+      fixture.post_story_challenge[2].setup = '[learners] walked home. The path was wet. Rain fell.';
+      const [result] = await validate(live,input(modelResponse(fixture)),attempt);
+      assert.equal(result.json.status,'PASS');
+      const repaired = result.json.data.post_story_challenge;
+      assert.equal(repaired[0].setup, fixture.post_story_challenge[0].setup);
+      assert.equal(new Set(repaired.map(t=>t.setup)).size,3);
+      assert.equal(new Set(repaired.map(t=>t.question)).size,3);
+      for(const t of repaired) {
+        assert.equal(t.setup.split('[learners]').length,2);
+        assert.equal(t.choices.filter(c=>c.is_correct).length,1);
+      }
+    }
+  }
   const incomplete=structuredClone(repeated);
   incomplete.scene_outline.pop();
   assert((await validate(lookups,input(modelResponse(incomplete)),0))[0].json._story_retry);
