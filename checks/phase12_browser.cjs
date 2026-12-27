@@ -56,7 +56,7 @@ async function run() {
       await page.goto(base)
       await page.locator('.book-cover img').evaluate(img => img.decode())
       await page.evaluate(() => document.fonts.ready)
-      assert((await page.locator('.atlas-nav .lernova img').getAttribute('src')).endsWith('/lernova-wordmark-v3.svg'))
+      assert((await page.locator('.atlas-nav .lernova img').getAttribute('src')).endsWith('/lernova-wordmark-v4.svg'))
       const headingFont = await page.locator('.book-copy h1').evaluate(element => getComputedStyle(element).fontFamily)
       assert(headingFont.includes('Nunito'))
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
@@ -144,7 +144,7 @@ async function run() {
       const scenario = page.locator('.activity-scenario p')
       await scenario.waitFor()
       assert.equal(await scenario.count(), 1)
-      const expected = names.length === 1 ? 'Malik sat' : 'Muhammad Noman and Muhammad Ali sat'
+      const expected = names.length === 1 ? 'Malik, you sat' : 'Muhammad Noman and Muhammad Ali sat'
       assert((await scenario.innerText()).startsWith(expected))
       assert(!(await scenario.innerText()).includes('Qureshi'))
       for (const width of [390, 1440]) {

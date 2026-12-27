@@ -6,7 +6,7 @@ import {
   STEPS, clampPage, curiosityPrompt, filenameFromDisposition, isInProgress, loadStep, neighbourStep, pageProgress,
   parseStep, questionIsSafe, resolveMediaUrl, saveStep, selectSceneReplay, statusChipClass, stepIndex, storyFiles, withRetry,
 } from '../.test-build/utils/experience.js'
-import { personalize, scenarioParagraph, shortLearnerNames } from '../.test-build/utils/quizActivities.js'
+import { personalize, scenarioText, scenarioParagraph, shortLearnerNames } from '../.test-build/utils/quizActivities.js'
 
 test('scenario names stay short and distinguish learners with a shared first name', () => {
   assert.deepEqual(shortLearnerNames(['  Malik   Saifullah ', 'Muhammad Noman Nazir Qureshi']), ['Malik', 'Muhammad'])
@@ -20,16 +20,16 @@ test('scenario names stay short and distinguish learners with a shared first nam
 test('saved scenarios become one paragraph with clear short names and consecutive subjects', () => {
   const setup = 'A family put a puzzle on the kitchen table.\n[learners] found one piece under a cup.\n[learners] heard a timer ring.\n[learners] saw another piece by a plate.\n[learners] wanted to finish alone.\nA sibling asked to help.'
   assert.equal(scenarioParagraph(setup, ['Malik Saifullah']),
-    'A family put a puzzle on the kitchen table. Malik found one piece under a cup. They heard a timer ring. They saw another piece by a plate. They wanted to finish alone. A sibling asked to help.')
+    'Malik, a family put a puzzle on the kitchen table. You found one piece under a cup. You heard a timer ring. You saw another piece by a plate. You wanted to finish alone. A sibling asked to help.')
   assert.equal(scenarioParagraph('[learners] found a marble. [learners] was worried. A friend asked for help. [learners] returned it.', ['Malik Saifullah']),
-    'Malik found a marble. They were worried. A friend asked for help. Malik returned it.')
+    'Malik, you found a marble. You were worried. A friend asked for help. You returned it.')
   assert.equal(scenarioParagraph('[learners] met Dr. Khan. [learners] asked a question.', ['Mia Rose', 'Sam Lee']),
     'Mia and Sam met Dr. Khan. Mia and Sam asked a question.')
 })
 
 test('paragraph personalization preserves questions, possessives, older text and saved inputs', () => {
   const text = "[learners] found a leaf. It landed beside [learner]'s shoe. [learners] looked closely."
-  assert.equal(scenarioParagraph(text, ['Noor Fatima']), "Noor found a leaf. It landed beside Noor's shoe. Noor looked closely.")
+  assert.equal(scenarioParagraph(text, ['Noor Fatima']), "Noor, you found a leaf. It landed beside your shoe. You looked closely.")
   assert.equal(scenarioParagraph('  A cup rolled.\n  A friend noticed. ', ['Malik Saifullah']),
     'Imagine this happens to Malik. A cup rolled. A friend noticed.')
   assert.equal(scenarioParagraph('', ['Malik Saifullah']), '')
@@ -154,4 +154,16 @@ test('scene replay handles older stories and unavailable practice illustrations'
   assert.equal(replay.image, opening)
   assert.notEqual(replay.cue, unmatched.hint)
   assert.equal(selectSceneReplay([], [unmatched]), null)
+})
+
+test('solo transfer uses direct address across the question, hints and options', () => {
+  const names = ['Sam Lee']
+  assert.equal(scenarioParagraph('[learners] found stickers. They wanted to keep them all. Their friend looked sad.', names),
+    'Sam, you found stickers. You wanted to keep them all. Your friend looked sad.')
+  assert.equal(scenarioText('What should they do if they find more marbles?', names), 'What should you do if you find more marbles?')
+  assert.equal(scenarioText('Keep all the stickers for themselves.', names), 'Keep all the stickers for yourself.')
+  assert.equal(scenarioText('[learners] saw a friend crying because they lost their toy. They remembered Milo.', names),
+    'You saw a friend crying because they lost their toy. You remembered Milo.')
+  assert.equal(scenarioText('What should they do?', ['Sam','Mia']), 'What should they do?')
+  assert.equal(scenarioText('[learner] has a choice. They can ask their teacher.', names), 'You have a choice. You can ask your teacher.')
 })

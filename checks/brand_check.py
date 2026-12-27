@@ -12,7 +12,7 @@ from app import emailer
 
 root = Path(__file__).resolve().parents[1]
 public = root / "frontend/public"
-for name in ("lernova-wordmark-v3.svg", "lernova-wordmark-reversed-v3.svg", "favicon.svg"):
+for name in ("lernova-wordmark-v4.svg", "lernova-wordmark-reversed-v4.svg", "favicon.svg"):
     logo = ET.fromstring((public / name).read_bytes())
     assert logo.tag.endswith("svg") and logo.attrib.get("viewBox")
     assert not any(node.tag.endswith(("script", "image", "text")) for node in logo.iter())
@@ -20,7 +20,7 @@ for name in ("lernova-wordmark-v3.svg", "lernova-wordmark-reversed-v3.svg", "fav
 png = (root / "backend/app/lernova-email.png").read_bytes()
 assert png == (public / "lernova-social.png").read_bytes()
 assert png == (root / "frontend/src/assets/logo-horizontal.png").read_bytes()
-assert struct.unpack(">II", png[16:24]) == (2400, 655)
+assert struct.unpack(">II", png[16:24]) == (2400, 600)
 
 with patch.object(emailer, "_deliver_message") as deliver, patch.object(
     Settings, "smtp_configured", new_callable=PropertyMock, return_value=True
@@ -36,7 +36,7 @@ for index, call in enumerate(deliver.call_args_list):
     html = message.get_body(preferencelist=("html",)).get_content()
     embedded = [part for part in message.walk() if part.get_content_type() == "image/png"]
     assert len(embedded) == 1 and embedded[0].get_payload(decode=True) == png
-    assert 'width="220" height="60"' in html and "cid:lernova-logo" in html
+    assert 'width="220" height="55"' in html and "cid:lernova-logo" in html
     folder = os.environ.get("LERNOVA_EMAIL_PREVIEW_DIR")
     if folder:
         target = Path(folder)

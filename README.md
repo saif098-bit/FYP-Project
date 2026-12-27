@@ -8,9 +8,9 @@ The user-facing brand is **Lernova AI**. Existing service, workflow, and directo
 
 ## Review the project
 
-**[View phases 01–15 in order](#phases-0115)** · [Latest cumulative checks](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-15-story-continuity)
+**[View phases 01–16 in order](#phases-0116)** · [Latest cumulative checks](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-16-dragon-progress)
 
-[![Cumulative CI](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml/badge.svg?branch=phase-15-story-continuity)](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml)
+[![Cumulative CI](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml/badge.svg?branch=phase-16-dragon-progress)](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml)
 
 ![Lernova home page with an illustrated storybook](docs/screens/Lernova.jpg)
 
@@ -22,7 +22,7 @@ These previews use sample data. The fifteen branches below are cumulative verifi
 
 The scenario readability follow-up uses short, distinct learner names and one connected paragraph for each everyday situation. Full entered names remain attached to activity results. The authoring template also asks for relevant details and clear pronoun references. [Implementation and test scope](MILESTONES.md#scenario-readability-follow-up)
 
-### Phases 01–15
+### Phases 01–16
 
 | Branch | Added coverage | GitHub Actions |
 | --- | --- | --- |
@@ -41,6 +41,7 @@ The scenario readability follow-up uses short, distinct learner names and one co
 | [phase-13-logo-refresh](https://github.com/saif098-bit/FYP-Project/tree/phase-13-logo-refresh) | Supplied logo kit, email branding and responsive logo placement | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-13-logo-refresh) |
 | [phase-14-visual-redraw](https://github.com/saif098-bit/FYP-Project/tree/phase-14-visual-redraw) | Evidence-based review and selective scene redraw | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-14-visual-redraw) |
 | [phase-15-story-continuity](https://github.com/saif098-bit/FYP-Project/tree/phase-15-story-continuity) | Character references across redraws and verified cloud delivery | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-15-story-continuity) |
+| [phase-16-dragon-progress](https://github.com/saif098-bit/FYP-Project/tree/phase-16-dragon-progress) | Dragon L, solo scenarios and progress charts | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-16-dragon-progress) |
 
 ### What the checks demonstrate
 

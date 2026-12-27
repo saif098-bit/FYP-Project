@@ -19,7 +19,7 @@ export function usePageMeta(title: string, description: string, noindex = false)
     setMeta('og:title', full, 'property')
     setMeta('og:description', description, 'property')
     const privatePage = noindex || /^\/(admin|dashboard|stories|history|progress|verify-email|forgot-password)(\/|$)/.test(location.pathname)
-    setMeta('og:image', new URL('/lernova-social.png', location.origin).href, 'property')
+    setMeta('og:image', new URL('/lernova-social.png?v=4', location.origin).href, 'property')
     setMeta('robots', privatePage ? 'noindex, nofollow' : 'index, follow')
   }, [title, description, noindex])
 }

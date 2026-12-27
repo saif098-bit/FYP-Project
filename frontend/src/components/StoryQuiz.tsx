@@ -4,7 +4,7 @@ import { request } from '../api/client'
 import { Button } from './Button'
 
 import { newAttemptId } from '../utils/attempt'
-import { activitySequence, displayLearners, personalize, scenarioParagraph } from '../utils/quizActivities'
+import { activitySequence, displayLearners, personalize, scenarioText, scenarioParagraph } from '../utils/quizActivities'
 import '../styles/story-activities.css'
 
 interface Props {
@@ -80,7 +80,8 @@ export function StoryQuiz({ storyId, activities, sceneImage, onComplete }: Props
   const entry = sequence[index]
   const activity = entry?.activity
   const learnerNames = learners.map(learner => learner.name)
-  const display = (text: string) => personalize(text, learnerNames)
+  const display = (text: string) => activity?.kind === 'branch' && activity.mode === 'transfer'
+    ? scenarioText(text, learnerNames) : personalize(text, learnerNames)
   if (!activity) {
     return (
       <section className="exp-card" aria-labelledby="exp-title">

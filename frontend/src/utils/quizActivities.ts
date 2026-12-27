@@ -38,6 +38,10 @@ export function scenarioParagraph(setup: string, names: string[]) {
   if (!/\[learners?\]/i.test(text)) {
     return `Imagine this happens to ${displayLearners(shortLearnerNames(names)) || 'you'}. ${text}`
   }
+  if (names.length === 1) {
+    const body = scenarioText(text, names).replace(/^(You|Your|A|An|The|One|At|On|In|After|When|It)\b/, word => word.toLowerCase())
+    return shortLearnerNames(names)[0] + ', ' + body
+  }
   const marked = text.replace(/\[(learners?)\]/gi, (_, role: string) =>
     `[${role[0].toUpperCase()}${role.slice(1).toLowerCase()}]`,
   )
@@ -53,4 +57,28 @@ export function scenarioParagraph(setup: string, names: string[]) {
       ? personalize(sentence.replace(/^\[learners?\]\s+/i, 'They ').replace(/^They was\b/i, 'They were'), names)
       : personalize(sentence, names)
   }).join(' ')
+}
+
+// Render saved transfer activities without changing the identifiers used to score them.
+export function scenarioText(text: string, names: string[]) {
+  if (names.length !== 1) return personalize(text, names)
+  const words: Record<string,string> = {
+    they: 'you', their: 'your', theirs: 'yours', themselves: 'yourself', themself: 'yourself',
+  }
+  return text
+    .replace(/\[learners?\](?:['’]s)?|\b(?:the learners?|they|their|theirs|themselves|themself)\b/gi,
+      (token: string, index: number, source: string) => {
+        const before = source.slice(0, index)
+        const clause = before.split(/[.!?;]/).pop() || ''
+        // Leave a friend's pronouns and object references ("keep them all") alone.
+        if (!token.startsWith('[') && /\b(?:friends?|classmates?|children|parents?|siblings?|teammates?)\b.*\b(?:because|when|who|if|while|said|that)\b/i.test(clause)) return token
+        const word = words[token.toLowerCase()] || (/['’]s$/i.test(token) ? 'your' : 'you')
+        return !before.trim() || /[.!?]\s*$/.test(before) || /^[A-Z]/.test(token)
+          ? word[0].toUpperCase() + word.slice(1) : word
+      })
+    .replace(/\b(you) (was|is|has|does|wants|needs|feels|sees|finds|tries|goes|thinks|chooses|knows|shares|looks|asks|remembers|decides)\b/gi,
+      (_, subject: string, verb: string) => {
+        const agreement: Record<string,string> = {was:'were', is:'are', has:'have', does:'do', tries:'try', goes:'go'}
+        return subject + ' ' + (agreement[verb] || verb.slice(0,-1))
+      })
 }

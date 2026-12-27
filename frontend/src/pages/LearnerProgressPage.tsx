@@ -1,3 +1,4 @@
+import {ProgressCharts} from '../components/ProgressCharts'
 import {useEffect,useState} from 'react'
 import {Link} from 'react-router-dom'
 import {request} from '../api/client'
@@ -33,6 +34,7 @@ export default function LearnerProgressPage(){
     {error ? <p role="alert">Progress could not load. <Button onClick={()=>setReload(reload+1)}>Retry</Button></p> : !results ? <p>Loading progress…</p> : <>
     <div className="shelf-tools"><label>Learner<select value={who} onChange={e=>setWho(e.target.value)}><option value="">All learners</option>{[...new Set(results.map(r=>r.learner))].sort().map(n=><option key={n}>{n}</option>)}</select></label>
     <label>Show<select value={revisit?'revisit':'all'} onChange={e=>setRevisit(e.target.value==='revisit')}><option value="all">All activity results</option><option value="revisit">Worth revisiting</option></select></label></div>
+    {shown.length > 0 && <ProgressCharts results={shown} />}
     {dueStories.size > 0 && <section className="panel" aria-labelledby="recall-heading">
       <h2 id="recall-heading">Recall practice</h2>
       <p>Try the activities from memory. Then revisit the comic or video if you need a clue.</p>

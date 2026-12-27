@@ -38,8 +38,8 @@ async function run() {
           await logo.evaluate(image=>image.decode())
           const bounds = await logo.boundingBox()
           assert(bounds && bounds.width>90 && bounds.height>20)
-          assert(Math.abs(bounds.width/bounds.height-880/240)<0.03)
-          const expected=route==='/admin'?'lernova-wordmark-reversed-v3.svg':'lernova-wordmark-v3.svg'
+          assert(Math.abs(bounds.width/bounds.height-1100/275)<0.03)
+          const expected=route==='/admin'?'lernova-wordmark-reversed-v4.svg':'lernova-wordmark-v4.svg'
           assert((await logo.getAttribute('src')).endsWith(expected))
         }
         if(route==='/' && width<=1150) {

@@ -77,3 +77,7 @@ Each image request uses the corresponding character references in scene order. T
 Cloud jobs remain in progress until R2 confirms the media and PDF. The worker retries temporary database name-resolution errors and allows a 15-minute recovery window after startup or a long pause. Keep the generation host online and awake during a run. After three unsuccessful upload attempts the worker reports failure and retains staged files. Local-only generation retains its original completion behavior.
 
 Run node checks/continuity.cjs and the backend test_cloud_publish suite before release. For live acceptance, submit a new story through the site, verify that it completes without intervention, then inspect all scenes, the comic PDF, playback and five activities. CI runs isolated tests and never submits a paid generation.
+
+## Phase 16 · Dragon L, solo scenarios and progress charts
+
+Check the four embedded email logos and responsive brand placement, replay single and group scenarios, and verify filtered outcomes and daily totals in Chrome. Each learner contributes only their latest result per story and question. The seven calendar days end on the latest matching result. No stored responses are rewritten.
