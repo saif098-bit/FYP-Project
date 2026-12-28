@@ -28,4 +28,21 @@ assert.throws(()=>evaluate(failure,2),/three attempts/)
 assert.throws(()=>evaluate({...failure,statusCode:403},0),/Groq credential/)
 assert.throws(()=>evaluate({statusCode:400,body:{error:{code:'invalid_model'}}},0),/SenseNova credential/)
 assert.equal(evaluate({statusCode:429,headers:{'retry-after':'12'}},0)[0].json._senseDelay,12)
+const source=params('Check Story Response').jsCode
+const expand=new Function('plan',source.slice(source.indexOf('function expandOutline('),source.indexOf('expandOutline(output);'))+'\nexpandOutline(plan)')
+function unpack(text,topic='Compare two equal towers in a fair test.') {
+  const plan={scene_outline:[text],characters_needed:[{name:'Ari'},{name:'Kai'}],topic,
+    adventure_question:'Which tower stays up?',final_answer:'The wide one stays up.'}
+  expand(plan)
+  return plan.scene_outline
+}
+const paragraph='[learners] stood at a table. They built two towers. They predicted a result.'
+const repaired=unpack(paragraph)
+assert.equal(repaired.length,5)
+assert(repaired[0].startsWith('Ari and Kai'))
+assert(repaired.slice(2,4).every(line=>line.startsWith('DECISION:')))
+assert.equal(repaired[4],'Resolution: The wide one stays up.')
+assert.equal(unpack(paragraph,'A folk tale').length,1)
+assert.equal(unpack('Not enough information.').length,1)
+assert.equal(unpack(paragraph+' DECISION: Shall we share? DECISION: Who goes first?','Sharing')[3],'DECISION: Who goes first?')
 console.log('Planner retry routing, limits, provider errors and cooldown checks passed.')

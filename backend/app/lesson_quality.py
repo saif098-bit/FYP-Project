@@ -5,7 +5,8 @@ from hashlib import sha256
 _GUIDANCE = (
     "Show five successive moments in order. Keep face, hair, clothes, shoes and prop colours fixed. "
     "Give recurring props a fixed shape, colour and distinctive details. Give each action a visible pose. Keep the solution out of earlier scenes. Avoid lettering. "
-    "Set each transfer in a different everyday place outside the plot. Start with [learners] once "
+    "Test two different story decisions. Keep a full painted setting behind every action. "
+    "Vary the dilemma and solution, not just the object. Start each transfer with [learners] once "
     "as the subject of a past-tense action. Write five short sentences ending at an unsolved dilemma. "
     "Ask the reader what to do in a new situation. No story names, solution, or outcome in the setup. "
     "Give one clearly best action and two plausible mistakes."
@@ -84,6 +85,9 @@ def _weak(item, seen, cast):
     prompt = _key(item["prompt"])
     answer = _key(item["options"][item["answer_index"]])
     return (
+        (re.search(r"\b(price tag|store shelf|supermarket shelf)\b", setup, re.I)
+         and re.search(r"\b(owner|lost|return)\b", str(item["consequences"]), re.I))
+        or
         prompt in seen or setup.count("[learners]") != 1
         or not re.search(r"\[learners\]\s+[a-z]", setup)
         or not 5 <= len(re.findall(r"[.!?]+(?=\s|$)", setup)) <= 6
@@ -115,8 +119,14 @@ def refine(content, snapshot, story_id):
     output = items[:2]
     seen = {_key(a["prompt"]) for a in output}
     seed = sha256(str(story_id).encode()).digest()
+    def resolution(activity):
+        answer = _key(activity["options"][activity["answer_index"]])
+        return "lost and found" if re.search(r"\blost (?:and )?found\b", answer) else answer
+
     for i, item in enumerate(items[2:]):
-        if _weak(item, seen, cast) or item["setup"] in [a["setup"] for a in output]:
+        outcome = resolution(item)
+        repeated = len(outcome.split()) >= 3 and any(resolution(a) == outcome for a in output)
+        if repeated or _weak(item, seen, cast) or item["setup"] in [a["setup"] for a in output]:
             alternatives = cards[i:] + cards[:i] + _general("Apply the story lesson")
             setup, question, hint, *pairs = next(
                 (card for card in alternatives if _key(card[1]) not in seen), cards[i])

@@ -4,12 +4,16 @@ const wait = milliseconds => new Promise(resolve => setTimeout(resolve, millisec
 
 function classify(response, payload) {
   const status = response.status;
-  const error = Array.isArray(payload?.errors) ? payload.errors[0] : undefined;
+  const errors = Array.isArray(payload?.errors) ? payload.errors : [];
+  const error = errors.find(e => Number(e?.code) === 8007) ?? errors[0] ?? payload?.error ?? payload?.result?.error;
   const code = Number(error?.code) || undefined;
   const note = typeof error?.message === 'string' ? error.message : '';
-  const quota = status === 429 && (code === 3036 || /daily free allocation|neurons (?:per day|exhausted)/i.test(note));
+  if (code === 8007 || payload?.blocked || payload?.filtered || payload?.result?.blocked || payload?.result?.filtered)
+    return { status, code, kind: 'invalid', reason: 'content review required' };
+  const quota = code === 3036 || /daily free allocation|neurons (?:per day|exhausted)/i.test(note);
   if (quota) return { status, code, kind: 'quota' };
-  if (![408, 429, 500, 502, 503, 504].includes(status)) return { status, code, kind: 'invalid' };
+  if (![408, 429, 500, 502, 503, 504].includes(status)) return { status, code, kind: 'invalid',
+    reason: [401,403].includes(status) ? 'check image credentials and permissions' : 'provider rejected the request' };
   const header = response.headers.get('retry-after');
   const seconds = !header ? 0 : /^\d+$/.test(header) ? Number(header) : (Date.parse(header) - Date.now()) / 1000;
   return { status, code, kind: 'temporary', seconds: Math.max(6, Math.ceil(seconds) || 0) };
@@ -19,7 +23,8 @@ async function drawScene(endpoint, authorization, form, fetchImage) {
   let response;
   try {
     response = await fetchImage(endpoint, {
-      method: 'POST', headers: { Authorization: authorization }, body: form,
+      method: 'POST', headers: { Authorization: authorization,
+        ...(typeof form === 'string' ? {'Content-Type':'application/json'} : {}) }, body: form,
       redirect: 'error', signal: AbortSignal.timeout(55000),
     });
   } catch (error) {
@@ -50,10 +55,9 @@ async function drawScene(endpoint, authorization, form, fetchImage) {
     }
   }
   if (!response.ok) return { failure: classify(response, payload) };
-  if (payload?.success === false || payload?.error || payload?.errors?.length ||
+  if (payload?.success === false || payload?.blocked || payload?.filtered || payload?.error || payload?.errors?.length ||
       payload?.result?.error || payload?.result?.blocked || payload?.result?.filtered) {
-    const code = Number(payload?.errors?.[0]?.code ?? payload?.error?.code);
-    return failure('invalid', 'provider rejected the request', Number.isSafeInteger(code) ? code : undefined);
+    return { failure: classify(response, payload) };
   }
   let image = raw ? bytes.toString('base64') : payload?.result?.image ?? payload?.image;
   if (typeof image !== 'string' || !image.trim()) return failure('incomplete', 'missing image');
@@ -114,14 +118,20 @@ function consistentPrompt(prompt, scene = {}) {
     ? result + lock : result;
 }
 
-async function sceneForm(scene, input, getReference) {
+function validateScene(scene) {
   const count = Number(scene.reference_image_count);
   const prompt = scene.scene_prompt;
   if (!Number.isInteger(count) || count < 1 || count > 3 || typeof prompt !== 'string' || !prompt.trim() || prompt.length > 875) {
     throw new Error('Invalid scene image prompt or character reference count.');
   }
+}
+
+async function sceneForm(scene, input, getReference) {
+  const count = Number(scene.reference_image_count);
+  const prompt = scene.scene_prompt;
   const form = new FormData();
-  form.set('prompt', consistentPrompt(prompt, scene));
+  const revised = consistentPrompt(prompt, scene);
+  form.set('prompt', revised.length <= 875 ? revised : prompt);
   form.set('width', '1024');
   form.set('height', '1024');
   for (let ref = 0; ref < count; ref++) {
@@ -136,13 +146,27 @@ async function sceneForm(scene, input, getReference) {
 }
 
 async function runSceneImages({ items, endpoint, recovery, spacing, authorization, getReference, saveResponse,
+  portraits = false,
   fetchImage = fetch, sleep = wait }) {
   const url = new URL(endpoint);
-  const account = url.pathname.match(/^\/client\/v4\/accounts\/([a-f0-9]{32})\/ai\/run\/@cf\/black-forest-labs\/flux-2-klein-4b$/)?.[1];
+  const match = url.pathname.match(/^\/client\/v4\/accounts\/([a-f0-9]{32})\/ai\/run\/@cf\/black-forest-labs\/(flux-2-klein-4b|flux-1-schnell)$/);
+  const account = match?.[2] === (portraits ? 'flux-1-schnell' : 'flux-2-klein-4b') && match[1];
   if (url.origin !== 'https://api.cloudflare.com' || !account || url.search || url.hash || url.username || url.password) {
     throw new Error('Invalid Cloudflare scene image endpoint.');
   }
   const route = account.slice(-6);
+  // Validate the entire cast before spending credits on the first character.
+  const seen = new Set();
+  if (portraits && recovery) throw new Error('Unsupported character recovery route.');
+  for (const {json} of items) {
+    const id = portraits ? json.character_id : json.scene_id;
+    if (typeof id !== 'string' || !id.trim() || seen.has(id)) throw new Error('Missing or duplicate image identity.');
+    seen.add(id);
+    if (!portraits && (!recovery || json._imageFailure)) validateScene(json);
+    if (portraits && (typeof json.reference_prompt !== 'string' || !json.reference_prompt.trim() ||
+        json.reference_prompt.length > 875 || /[\x00-\x08\x0B\x0C\x0E-\x1F]/.test(json.reference_prompt)))
+      throw new Error('Invalid character reference prompt.');
+  }
   let blocked;
   let lastStart;
   async function requestImage(form) {
@@ -160,7 +184,8 @@ async function runSceneImages({ items, endpoint, recovery, spacing, authorizatio
     }
     let result = { failure: blocked || prior };
     if (!blocked && (!recovery || prior.route !== route)) {
-      const form = await sceneForm(scene, index, getReference);
+      const form = portraits ? JSON.stringify({prompt:scene.reference_prompt.trim(), steps:4})
+        : await sceneForm(scene, index, getReference);
       result = await requestImage(form);
       const failure = result.failure;
       if (['temporary', 'incomplete'].includes(failure?.kind) && failure.seconds <= MAX_RETRY_AFTER_SECONDS) {
@@ -169,15 +194,20 @@ async function runSceneImages({ items, endpoint, recovery, spacing, authorizatio
       }
     }
     if (result.image) {
+      if (portraits) {
+        output.push({ json: { result: { image: result.image } }, pairedItem: { item: index } });
+        continue;
+      }
       output.push({ json: { ...scene, _imageRoute: route, _imageRecovered: recovery },
         binary: { data: await saveResponse(result.image, scene.scene_id) }, pairedItem: { item: index } });
       continue;
     }
     const failure = result.failure;
-    if (failure.kind === 'invalid' || (recovery && failure.kind === 'incomplete')) {
-      const detail = failure.reason || 'request rejected';
+    if (portraits || failure.kind === 'invalid' || (recovery && failure.kind === 'incomplete')) {
+      const detail = failure.reason || (failure.kind === 'quota' ? 'image allocation exhausted' : 'temporarily unavailable');
       const code = failure.code ? ', code ' + failure.code : '';
-      throw new Error('Cloudflare scene ' + scene.scene_id + ': ' + detail + ' (HTTP ' + failure.status + code + ').');
+      const label = portraits ? 'character ' + (index + 1) : 'scene ' + scene.scene_id;
+      throw new Error('Cloudflare ' + label + ': ' + detail + ' (' + (failure.status ? 'HTTP ' + failure.status : 'connection failed') + code + ').');
     }
     if (recovery) {
       throw new Error(failure.kind === 'quota'

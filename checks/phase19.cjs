@@ -29,7 +29,8 @@ async function check(name,look,expected){
     visual_traits:{skin_tone:i?'warm light-brown':'warm medium-brown',face_features:i?'oval face':'round face',hair:'black hair',clothing:'green shirt'}}))
   const scenes=[0,1].map(i=>({scene_id:'s'+i,story_action:'Sam carries the '+name,location:'garden',
     characters:i?['Noor','Sam']:['Sam','Noor'],visual_checks:['Keep the strap visible.']}))
-  const plan={Validation:{recurring_objects:[{name,look}]},Validation1:{character_bible:cast},Validation2:{scenes}}
+  const landmark='stone wall with a blue gate'
+  const plan={Validation:{recurring_objects:[{name,look}],location_designs:[{name:'garden',look:landmark}]},Validation1:{character_bible:cast},Validation2:{scenes}}
   const $=key=>({first:()=>({json:{data:plan[key]}}),all:()=>cast.map(json=>({json,binary:{data:{data:'YWJj'}}}))})
   const run=(name,items)=>new AsyncFunction('$','$input','require',source(name))($,{all:()=>items},()=>()=>({
     resize(){return this},jpeg(){return this},toBuffer(){return Buffer.from('abc')}}))
@@ -47,6 +48,7 @@ async function check(name,look,expected){
     const [edit]=await run('Edit Reviewed Illustration',[item])
     for(const prompt of [j.scene_prompt,edit.json.scene_prompt]){
       assert(prompt.length<=875 && prompt.includes(expected))
+      assert(prompt.includes(landmark))
       assert(prompt.includes('warm medium-brown') && prompt.includes('warm light-brown'))
     }
   }

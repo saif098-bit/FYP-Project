@@ -13,6 +13,7 @@ class VelouraSceneImages {
     credentials: [{ name: 'httpHeaderAuth', required: true }],
     properties: [
       { displayName: 'Image Endpoint', name: 'endpoint', type: 'string', default: '', required: true },
+      { displayName: 'Character Portraits', name: 'portraits', type: 'boolean', default: false },
       { displayName: 'Recover Failed Images', name: 'recovery', type: 'boolean', default: false },
       { displayName: 'Request Spacing (ms)', name: 'spacing', type: 'number', default: 2000 },
     ],
@@ -28,6 +29,7 @@ class VelouraSceneImages {
     }
     const output = await runSceneImages({
       items,
+      portraits: this.getNodeParameter('portraits', 0, false),
       recovery,
       endpoint: this.getNodeParameter('endpoint', 0),
       spacing: this.getNodeParameter('spacing', 0),

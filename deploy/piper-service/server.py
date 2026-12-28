@@ -1,6 +1,12 @@
 import io
 import os
 import wave
+import json
+import hashlib
+import threading
+import time
+from collections import OrderedDict
+import onnxruntime as ort
 from pathlib import Path
 from typing import Optional, List
 
@@ -9,12 +15,15 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel
 from piper import PiperVoice
-from piper.config import SynthesisConfig
+from piper.config import PiperConfig, SynthesisConfig
 
 app = FastAPI()
 
 VOICE_DIR = Path(os.getenv("VOICE_DIR", "/voices"))
-_voice_cache = {}
+_voice_cache = OrderedDict()
+_synthesis_lock = threading.Lock()
+_clips = OrderedDict()
+_MAX_CLIP_BYTES = 24 * 1024 * 1024
 
 
 # ============================================================
@@ -84,16 +93,26 @@ def get_voice(requested: str) -> PiperVoice:
 
         print(f"Loading voice: {model_path}" + (f" (requested {requested})" if name != requested else ""))
 
-        _voice_cache[name] = PiperVoice.load(
-            str(model_path),
-            config_path=str(config_path),
-        )
+        # Release the least recently used session before loading its replacement.
+        if len(_voice_cache) >= 2:
+            _voice_cache.popitem(last=False)
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = 2
+        options.inter_op_num_threads = 1
+        options.enable_cpu_mem_arena = False
+        options.enable_mem_pattern = False
+        options.add_session_config_entry("session.intra_op.allow_spinning", "0")
+        session = ort.InferenceSession(str(model_path), sess_options=options,
+                                       providers=["CPUExecutionProvider"])
+        config = PiperConfig.from_dict(json.loads(config_path.read_text(encoding="utf-8")))
+        _voice_cache[name] = PiperVoice(session=session, config=config)
 
         print(
             f"Voice loaded. "
             f"Sample rate={_voice_cache[name].config.sample_rate}"
         )
 
+    _voice_cache.move_to_end(name)
     return _voice_cache[name]
 
 
@@ -200,6 +219,24 @@ def to_wav_bytes(x: np.ndarray, rate: int) -> bytes:
 # ============================================================
 
 def synthesize_segment(segment: SceneSegment):
+    # Both endpoints share the same model pool. Retries reuse finished audio.
+    key = hashlib.sha256(segment.model_dump_json().encode()).digest()
+    with _synthesis_lock:
+        now = time.monotonic()
+        while _clips and next(iter(_clips.values()))[0] <= now:
+            _clips.popitem(last=False)
+        if key in _clips:
+            return _clips[key][1:]
+        audio, rate = _render_segment(segment)
+        if audio.nbytes <= _MAX_CLIP_BYTES:
+            while _clips and (len(_clips) >= 64 or
+                    sum(entry[1].nbytes for entry in _clips.values()) + audio.nbytes > _MAX_CLIP_BYTES):
+                _clips.popitem(last=False)
+            _clips[key] = (time.monotonic() + 600, audio, rate)
+        return audio, rate
+
+
+def _render_segment(segment: SceneSegment):
     """Returns (float audio, sample_rate). One pause after every sentence except the last."""
     if not segment.text or not segment.text.strip():
         raise HTTPException(

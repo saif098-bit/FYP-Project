@@ -27,6 +27,7 @@ const options = { endpoint: primaryEndpoint, spacing: 0, getReference: async () 
   saveResponse: async (image, scene) => ({ data: image, fileName: `${scene}.json` }) };
 
 async function main() {
+  await checkPortraits();
   const cast = "Exactly 2 figures, one per reference, one separate body per cast member; follow each reference's silhouette and outfit: A (image 0: red shoes); B (image 1: blue boots).";
   const locked = consistentPrompt(cast);
   assert(locked.includes('footwear') && locked.endsWith('A (image 0: red shoes); B (image 1: blue boots).'));
@@ -39,6 +40,11 @@ async function main() {
   assert(!consistentPrompt('A broken handle.',{...retry,_regen_attempt:1}).includes('clear gap'));
   let calls = 0;
   const input = [item('scene_1'), item('scene_2'), item('scene_3')];
+  const invalidLast = item('scene_4');
+  invalidLast.json.scene_prompt = ' ';
+  await assert.rejects(runSceneImages({...options,items:[...input,invalidLast],
+    fetchImage:async()=>{calls++;return ok();}}),/Invalid scene/);
+  assert.equal(calls,0);
   const primaryResult = await runSceneImages({ ...options, items: input, fetchImage: async (_url, request) => {
     assert.equal(request.body.get('prompt'), 'Wordless school illustration');
     assert.equal(request.body.get('input_image_0').size, jpeg.length);
@@ -115,3 +121,84 @@ async function main() {
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });
+
+function testCharacterReferences() {
+  const extract = new Function('$', byName.get('Extract Characters for Reference Images').parameters.jsCode);
+  const plan = {topic:'A child in a blue shirt finds a red bag and a fox finds a hat.', recurring_objects:[{name:'red bag'}, {name:'hat'}]};
+  const character_bible = [
+    {species_kind:'human', visual_identity_summary:'Boy with curly hair and a blue shirt holding a red bag', visual_traits:{face_features:'brown eyes'}},
+    {species_kind:'human', visual_identity_summary:'Student with braids', visual_traits:{clothing:'blue shirt and jeans'}},
+    {species_kind:'animal', visual_identity_summary:'Fox holding a hat', visual_traits:{skin_tone:'orange fur'}}
+  ];
+  const [child,student,fox] = extract(key=>({first:()=>({json:{data:key==='Validation'?plan:{character_bible}}})})).map(i=>i.json.reference_prompt);
+  assert.match(child,/blue shirt.*brown eyes/);
+  assert.doesNotMatch(child,/red bag|Anatomy|soles of the feet/i);
+  assert.match(student,/blue shirt and jeans/);
+  assert.match(fox,/orange fur/);
+  assert.doesNotMatch(fox,/\bhat\b|fully clothed/);
+}
+testCharacterReferences();
+
+async function checkPortraits() {
+  const { VelouraSceneImages } = require('./custom/VelouraSceneImages.node');
+  const node = byName.get('Generate Character Reference Image1');
+  assert.equal(node.type, primary.type);
+  assert(!node.retryOnFail);
+  const endpoint = node.parameters.endpoint.replace('CLOUDFLARE_ACCOUNT_ID', 'a'.repeat(32));
+  const items = ['rabbit','student','talking clock'].map((name,i)=>({
+    json:{ character_id:'c'+i, name, reference_prompt:'Storybook '+name }
+  }));
+  const request = {items,endpoint,portraits:true,spacing:0,sleep:async()=>{}};
+  for(const [status,body,reason] of [
+    [400,{errors:[{code:8007,message:'private prompt'}]},/content review required.*8007/],
+    [200,{result:{filtered:true}},/content review required/],
+    [200,{blocked:true},/content review required/],
+    [503,{errors:[{code:123},{code:8007}]},/content review required/],
+    [200,{success:false,error:{code:8007}},/content review required/],
+    [403,{},/permissions/], [401,{},/credentials/],
+    [429,{errors:[{code:3036}]},/allocation exhausted/]
+  ]){
+    let calls=0;
+    await assert.rejects(runSceneImages({...request,fetchImage:async()=>{
+      calls++;return response(status,body);
+    }}),error=>reason.test(error.message)&&!error.message.includes('private prompt'));
+    assert.equal(calls,1);
+  }
+  for(const invalid of [{...items[1].json,reference_prompt:' '},items[0].json,
+                         {...items[1].json,reference_prompt:'x'.repeat(876)}]){
+    let calls=0;
+    await assert.rejects(runSceneImages({...request,items:[items[0],{json:invalid}],
+      fetchImage:async()=>{calls++;return ok();}}),/Invalid|duplicate/);
+    assert.equal(calls,0);
+  }
+  const original=global.fetch, calls=[];
+  try {
+    global.fetch=async(url,init)=>{
+      assert.equal(String(url),endpoint);
+      assert.equal(init.headers['Content-Type'],'application/json');
+      const body=JSON.parse(init.body);
+      assert.equal(body.steps,4);
+      calls.push(body.prompt);
+      return ok();
+    };
+    const [result]=await new VelouraSceneImages().execute.call({
+      getInputData:()=>items,
+      getNodeParameter:(key,i,fallback)=>({ ...node.parameters,endpoint,spacing:0 }[key]??fallback),
+      getCredentials:async()=>({name:'Authorization',value:'Bearer placeholder'})
+    });
+    const convert=new Function('$','$input',byName.get('Convert to Binary Image').parameters.jsCode);
+    const outputs=convert(()=>({all:()=>items}),{all:()=>result.reverse()});
+    assert.deepEqual(outputs.map(i=>i.json.character_id),['c2','c1','c0']);
+    assert(outputs.every(i=>i.binary.data.data===png.toString('base64')));
+  } finally {global.fetch=original;}
+  assert.equal(calls.length,3);
+  for(const fault of [()=>new Response(''),()=>response(503,{}),()=>{throw new TypeError('offline')}]) {
+    const attempts=[];
+    await runSceneImages({...request,fetchImage:async(url,init)=>{
+      attempts.push(JSON.parse(init.body).prompt);
+      return attempts.length===2?fault():ok();
+    }});
+    assert.deepEqual(attempts,[calls[0],calls[1],calls[1],calls[2]]);
+  }
+  console.log('Portrait preflight, refusal handling, bounded retry and character pairing passed.');
+}

@@ -15,6 +15,20 @@ def fixture():
 
 
 class LessonQuality(unittest.TestCase):
+    def test_repeated_resolution_and_merchandise(self):
+        data = fixture()
+        activities = data["quiz"]["activities"]
+        for a in activities:
+            a["options"] = ["Take it to the lost and found desk", "Wait", "Leave"]
+        for index, item in enumerate(activities[2:]):
+            item["prompt"] = f"Where should the child take item {index}?"
+            item["setup"] = "[learners] entered a shop. A toy had a price tag. It was on a shelf. Nobody was nearby. A clerk walked by."
+            item["consequences"][0] = "The owner can find it."
+        result = refine(data, {"learning_objectives": ["Be honest"]}, "example")
+        revised = result["quiz"]["activities"][2:]
+        self.assertEqual(len({a["options"][a["answer_index"]] for a in revised}), 3)
+        self.assertTrue(all("price tag" not in a["setup"] for a in revised))
+
     def test_repair(self):
         for goal in ["Sharing", "Honesty", "Compare paper shapes", "x" * 200, ""]:
             data = fixture()
