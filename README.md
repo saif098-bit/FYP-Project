@@ -8,7 +8,7 @@ The user-facing brand is **Lernova AI**. Existing service, workflow, and directo
 
 ## Review the project
 
-**[View phases 01–19 in order](#phases-0119)** · [Latest cumulative checks](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Amain)
+**[View phases 01–20 in order](#phases-0120)** · [Latest cumulative checks](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Amain)
 
 [![Cumulative CI](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml/badge.svg?branch=main)](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml)
 
@@ -22,7 +22,7 @@ These previews use sample data. The fifteen branches below are cumulative verifi
 
 The scenario readability follow-up uses short, distinct learner names and one connected paragraph for each everyday situation. Full entered names remain attached to activity results. The authoring template also asks for relevant details and clear pronoun references. [Implementation and test scope](MILESTONES.md#scenario-readability-follow-up)
 
-### Phases 01–19
+### Phases 01–20
 
 | Branch | Added coverage | GitHub Actions |
 | --- | --- | --- |
@@ -45,6 +45,7 @@ The scenario readability follow-up uses short, distinct learner names and one co
 | [phase-17-automatic-deploy](https://github.com/saif098-bit/FYP-Project/tree/phase-17-automatic-deploy) | Tested main releases to Vercel | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-17-automatic-deploy) |
 | [phase-18-planner-recovery](https://github.com/saif098-bit/FYP-Project/tree/phase-18-planner-recovery) | Story planner JSON recovery | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-18-planner-recovery) |
 | [phase-19-story-reliability](https://github.com/saif098-bit/FYP-Project/tree/phase-19-story-reliability) | Visual continuity, image recovery and quiz quality | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-19-story-reliability) |
+| [phase-20-session-and-canvas](https://github.com/saif098-bit/FYP-Project/tree/phase-20-session-and-canvas) | Learner session recovery, last page and canvas layout | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-20-session-and-canvas) |
 
 ### What the checks demonstrate
 

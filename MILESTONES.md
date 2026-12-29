@@ -97,3 +97,9 @@ A provider HTTP 400 with json_validate_failed enters the existing three-attempt 
 The active workflow template uses the character bible and recurring prop descriptions for illustration, review and correction. The image operation checks incomplete responses and retries within limits. Successful images are retained. The planner repairs weak or repeated scenarios when a lesson is supplied. Quiz construction compares answer text before shuffling choices and their feedback. The worker checks new quiz content at completion. Older saved activities are unchanged.
 
 Run node checks/phase19.cjs, node checks/phase12_quiz.cjs, node checks/continuity.cjs, node n8n/check-cloudflare-recovery.cjs and python checks/sync_lesson_cards.py. After editing the shared activity cards, regenerate the template with python checks/sync_lesson_cards.py --write. These are offline checks. Assess actual illustrations separately. The worker, image operation and n8n template require a separate release.
+
+## Phase 20 · Session recovery and workflow layout
+
+Learners can opt out of the default 30-day session on shared devices. A valid session restores the last supported workspace page and story step on the same browser. Sign-out clears the saved page. Admin verification and expiry rules stay unchanged.
+
+The browser check exercises temporary failures, switching tabs, reopening, account isolation and sign-out. The canvas check runs against the repository template offline. Deployment does not update the local engine.
