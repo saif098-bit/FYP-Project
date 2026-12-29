@@ -7,10 +7,10 @@ Only assets of the story's latest COMPLETED job are served, so a half-finished o
 import logging
 import uuid
 
-from fastapi import Request, APIRouter, Depends, Query
+from fastapi import Request, Response, APIRouter, Depends, Query
 from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, load_only
 
 from .. import pdf_builder
 from ..database import get_db
@@ -57,7 +57,7 @@ def _latest_completed_job(db: Session, story: Story) -> GenerationJob | None:
             GenerationJob.user_id == story.user_id,
             GenerationJob.status == "completed",
         )
-        .order_by(GenerationJob.created_at.desc())
+        .order_by(GenerationJob.created_at.desc(), GenerationJob.id.desc())
         .limit(1)
     )
 
@@ -114,6 +114,7 @@ def _build_assets(story: Story, assets: list[StoryAsset]) -> StoryAssetsOut:
 
 @history_router.get("", response_model=HistoryOut)
 def list_history(
+    response: Response,
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0, le=100000),
     user: User = Depends(get_current_user),
@@ -121,6 +122,8 @@ def list_history(
 ):
     """The signed-in user's stories that were sent for generation (running, failed or completed), newest first.
     Only completed ones carry a cover, a page count and a video; drafts that were never generated stay in My Stories."""
+    from ..cloud_media import cover_preview
+    response.headers["Cache-Control"] = "private, no-store"
     has_job = select(GenerationJob.id).where(GenerationJob.story_id == Story.id, GenerationJob.user_id == user.id).exists()
     where = (Story.user_id == user.id, Story.language == "en", has_job)
     total = db.scalar(select(func.count()).select_from(Story).where(*where)) or 0
@@ -131,9 +134,9 @@ def list_history(
     ids = [s.id for s in stories]
     jobs: dict[uuid.UUID, GenerationJob] = {}
     for j in db.scalars(
-        select(GenerationJob)
+        select(GenerationJob).options(load_only(GenerationJob.id, GenerationJob.story_id, GenerationJob.finished_at))
         .where(GenerationJob.story_id.in_(ids), GenerationJob.user_id == user.id, GenerationJob.status == "completed")
-        .order_by(GenerationJob.created_at.asc())
+        .order_by(GenerationJob.created_at.asc(), GenerationJob.id.asc())
     ):
         jobs[j.story_id] = j  # ascending order: the newest completed job overwrites older ones
     assets_by_job: dict[uuid.UUID, list[StoryAsset]] = {}
@@ -145,7 +148,8 @@ def list_history(
                 StoryAsset.kind.in_(("cover", "scene_image", "comic_page", "video")),
             )
         ):
-            assets_by_job.setdefault(a.job_id, []).append(a)
+            if a.story_id in jobs and jobs[a.story_id].id == a.job_id:
+                assets_by_job.setdefault(a.job_id, []).append(a)
 
     items = []
     for s in stories:
@@ -159,6 +163,7 @@ def list_history(
             HistoryItemOut(
                 story=StoryOut.model_validate(s),
                 completed_at=job.finished_at if job else None,
+                cover_preview_url=cover_preview(cover),
                 cover_url=_media_url(s.id, cover.kind, cover.page_index) if cover else None,
                 has_video=any(a.kind == "video" for a in assets),
                 page_count=sum(1 for a in assets if a.kind == "comic_page"),
@@ -170,18 +175,23 @@ def list_history(
 # ---------------- One story ----------------
 
 @router.get("/{story_id}/experience", response_model=ExperienceOut)
-def get_experience(story_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def get_experience(story_id: str, response: Response, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """Everything the guided screens need, read from the database/disk only (n8n is not involved)."""
     story = get_owned_story(db, user, story_id)
     job = _latest_completed_job(db, story)
     if not job:
         raise api_error(404, "not_generated", "This story has not been generated yet.")
-    assets = _build_assets(story, _job_assets(db, story, job))
+    from ..cloud_media import cover_preview
+    response.headers["Cache-Control"] = "private, no-store"
+    files = _job_assets(db, story, job)
+    assets = _build_assets(story, files)
+    picture = next((a for a in files if a.kind in ("cover", "scene_image")), None)
     result = job.result or {}
     curious = assets.cover or (assets.scene_images[0] if assets.scene_images else None)
     return ExperienceOut(
         story=StoryOut.model_validate(story),
         completed_at=job.finished_at,
+        cover_preview_url=cover_preview(picture),
         curious_image_url=curious.url if curious else None,
         content=result.get("content"),
         warnings=list(result.get("warnings") or []),

@@ -15,19 +15,19 @@ import { usePageMeta } from '../hooks/usePageMeta'
 import type { StoryList } from '../types/story'
 import garden from '../assets/forest-720.webp'
 
-type State = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; data: StoryList; materials: HistoryItem[] }
+type State = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; data: StoryList }
 
 export default function DashboardPage() {
   usePageMeta('Dashboard', 'Your Lernova AI workspace.', true)
   const { user } = useAuth()
   const errorMessage = useErrorMessage()
+  const [materials, setMaterials] = useState<HistoryItem[]>([])
   const [state, setState] = useState<State>({ status: 'loading' })
 
   const load = useCallback(async () => {
     setState({ status: 'loading' })
     try {
-      const [data,history] = await Promise.all([storiesApi.list(3), libraryApi.history(100,0)])
-      setState({ status: 'ready', data, materials: history.items })
+      setState({ status: 'ready', data: await storiesApi.list(3) })
     } catch (err) {
       setState({ status: 'error', message: errorMessage(err) })
     }
@@ -35,11 +35,17 @@ export default function DashboardPage() {
 
   useEffect(() => {
     void load()
+    // Shortcuts and page counts can arrive after the visible cards.
+    let active = true
+    libraryApi.history(100, 0).then(history => {
+      if (active) setMaterials(history.items)
+    }).catch(() => { /* Shortcuts still open History if metadata is unavailable. */ })
+    return () => { active = false }
   }, [load])
 
   const firstName = user?.name.trim().split(' ')[0] ?? ''
 
-  const ready = state.status === 'ready' ? state.materials.filter(item=>item.story.status==='completed') : []
+  const ready = materials.filter(item=>item.story.status==='completed')
   const video = ready.find(item=>item.has_video)
   const comic = ready.find(item=>item.page_count>0)
   return (
@@ -88,7 +94,7 @@ export default function DashboardPage() {
           {state.status === 'ready' && state.data.items.length > 0 && (
             <ul className="story-grid single">
               {state.data.items.map((s) => (
-                <StoryCard key={s.id} story={s} material={ready.find(item=>item.story.id===s.id)} />
+                <StoryCard key={s.id} story={s} eager material={ready.find(item=>item.story.id===s.id)} />
               ))}
             </ul>
           )}

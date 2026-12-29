@@ -4,13 +4,15 @@ import { Icon } from './Icon'
 
 interface Props {
   src: string
+  preview?: string | null
   alt: string
   className?: string
   loading?: 'lazy' | 'eager'
 }
 
 /** An authorized backend picture. If it cannot be loaded the user sees a clear message and a retry button, never a broken image. */
-export function MediaImage({ src, alt, className, loading = 'lazy' }: Props) {
+export function MediaImage({ src, preview, alt, className, loading = 'lazy' }: Props) {
+  const [unavailable, setUnavailable] = useState<string>()
   const [attempt, setAttempt] = useState(0)
   const [failed, setFailed] = useState(false)
 
@@ -32,5 +34,8 @@ export function MediaImage({ src, alt, className, loading = 'lazy' }: Props) {
       </div>
     )
   }
-  return <img className={className} src={withRetry(src, attempt)} alt={alt} loading={loading} onError={() => setFailed(true)} />
+  const direct = preview && preview !== unavailable ? preview : undefined
+  return <img className={className} src={direct ?? withRetry(src, attempt)} alt={alt}
+    loading={loading} decoding="async" referrerPolicy="no-referrer"
+    onError={() => direct ? setUnavailable(direct) : setFailed(true)} />
 }

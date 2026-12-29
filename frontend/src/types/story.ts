@@ -1,4 +1,6 @@
 export interface Story {
+  cover_url?: string | null
+  cover_preview_url?: string | null
   id: string
   title: string
   topic: string

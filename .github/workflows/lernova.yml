@@ -1,5 +1,5 @@
 name: Lernova cumulative checks
-run-name: "Phase 20 · Session recovery and workflow layout"
+run-name: "Phase 21 · Private story covers"
 on:
   push:
     branches: ['phase-*', 'main']
@@ -156,12 +156,21 @@ jobs:
           trap 'kill "$preview" 2>/dev/null || true' EXIT
           curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:4197/ -o /dev/null
           node checks/phase20_browser.cjs
+      - name: 21 · Private story covers and image fallback
+        run: |
+          python -m unittest discover -s backend/tests -p test_cover_previews.py -v
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          node frontend/node_modules/vite/bin/vite.js preview frontend --host 127.0.0.1 --port 4197 --strictPort &
+          preview=$!
+          trap 'kill "$preview" 2>/dev/null || true' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:4197/ -o /dev/null
+          node checks/phase21_browser.cjs
       - name: Publish ordered phase results
         run: |
           cat >> "$GITHUB_STEP_SUMMARY" <<'REPORT'
-          ## Lernova · Phases 01–20
+          ## Lernova · Phases 01–21
 
-          **20 of 20 checks passed** in this cumulative run. Select a phase to view its branch or the runs link to see its check history.
+          **21 of 21 checks passed** in this cumulative run. Select a phase to view its branch or the runs link to see its check history.
 
           | Phase | Check | Result | Run history |
           | :---: | --- | --- | --- |
@@ -185,6 +194,7 @@ jobs:
           | **18** | Story planner JSON recovery | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-18-planner-recovery) |
           | **19** | [phase-19-story-reliability](https://github.com/saif098-bit/FYP-Project/tree/phase-19-story-reliability) | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-19-story-reliability) |
           | **20** | [phase-20-session-and-canvas](https://github.com/saif098-bit/FYP-Project/tree/phase-20-session-and-canvas) | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-20-session-and-canvas) |
+          | **21** | [phase-21-cover-performance](https://github.com/saif098-bit/FYP-Project/tree/phase-21-cover-performance) | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-21-cover-performance) |
 
           [Testing details](https://github.com/saif098-bit/FYP-Project/blob/main/MILESTONES.md) · [Project overview](https://github.com/saif098-bit/FYP-Project/tree/main)
 

@@ -136,8 +136,8 @@ export default function StoriesPage() {
         <p role="status" className="shelf-count">{visible.length} {visible.length === 1 ? 'story' : 'stories'} found</p>
         {!visible.length && <Button variant="secondary" onClick={()=>{setSearch('');setStatusFilter('')}}>Clear filters</Button>}
         <ul className="story-grid">
-          {visible.map((s) => (
-            <StoryCard key={s.id} story={s} onDelete={setPending} onGenerate={(x) => void startGeneration(x)} generating={startingId === s.id} />
+          {visible.map((s, index) => (
+            <StoryCard key={s.id} story={s} eager={index < 3} onDelete={setPending} onGenerate={(x) => void startGeneration(x)} generating={startingId === s.id} />
           ))}
         </ul></>
       )}

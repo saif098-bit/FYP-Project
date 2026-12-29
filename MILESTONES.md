@@ -103,3 +103,9 @@ Run node checks/phase19.cjs, node checks/phase12_quiz.cjs, node checks/continuit
 Learners can opt out of the default 30-day session on shared devices. A valid session restores the last supported workspace page and story step on the same browser. Sign-out clears the saved page. Admin verification and expiry rules stay unchanged.
 
 The browser check exercises temporary failures, switching tabs, reopening, account isolation and sign-out. The canvas check runs against the repository template offline. Deployment does not update the local engine.
+
+## Phase 21 · Private story covers
+
+The story list selects artwork and the total count in one database query. A delayed history request no longer blocks the dashboard. Short-lived signed links let the browser fetch private artwork directly. A failed preview falls back to the authenticated media route.
+
+Run `python -m unittest discover -s backend/tests -p test_cover_previews.py -v` with PYTHONPATH set to backend and the test environment from CI. The tests use in-memory SQLite and simulated signing. With the Phase 20 browser setup, run `node checks/phase21_browser.cjs` for the dashboard, My Stories, History, lesson introduction and video poster at 390 and 1440 pixels. These checks simulate delayed history and expired links. They do not measure production network speed.

@@ -1,15 +1,26 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { withRetry } from '../utils/experience'
 import { Icon } from './Icon'
 
 interface Props {
   src: string
   poster?: string
+  preview?: string | null
   title: string
 }
 
 /** Plays the saved MP4 through the authenticated backend route (supports seeking). */
-export function VideoPlayer({ src, poster, title }: Props) {
+export function VideoPlayer({ src, poster, preview, title }: Props) {
+  const [unavailable, setUnavailable] = useState<string>()
+  useEffect(() => {
+    if (!preview) return
+    // Video elements do not expose a separate error event for an expired poster.
+    const image = new Image()
+    image.referrerPolicy = 'no-referrer'
+    image.onerror = () => setUnavailable(preview)
+    image.src = preview
+    return () => { image.onerror = null }
+  }, [preview])
   const [attempt, setAttempt] = useState(0)
   const [failed, setFailed] = useState(false)
 
@@ -38,7 +49,7 @@ export function VideoPlayer({ src, poster, title }: Props) {
         controls
         preload="metadata"
         playsInline
-        poster={poster}
+        poster={preview && preview !== unavailable ? preview : poster}
         src={withRetry(src, attempt)}
         aria-label={`Video: ${title}`}
         onError={() => setFailed(true)}

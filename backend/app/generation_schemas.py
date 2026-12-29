@@ -226,6 +226,7 @@ class StoryAssetsOut(BaseModel):
 class ExperienceOut(BaseModel):
     story: StoryOut
     completed_at: datetime | None
+    cover_preview_url: str | None = None
     curious_image_url: str | None  # cover, else first scene image, else null (never invented)
     content: dict | None  # curiosity_question, final_answer, key_facts, ... exactly as n8n reported; may be null
     warnings: list[str]
@@ -236,6 +237,7 @@ class HistoryItemOut(BaseModel):
     story: StoryOut
     completed_at: datetime | None
     cover_url: str | None
+    cover_preview_url: str | None = None
     has_video: bool
     page_count: int
 

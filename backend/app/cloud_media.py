@@ -125,6 +125,26 @@ def cleanup(paths):
         try: path.unlink(missing_ok=True)
         except OSError: log.warning("Staging cleanup pending")
 
+@lru_cache(maxsize=512)
+def _preview_link(bucket_name, key, window):
+    # Reuse one signed URL within a five-minute window so Chrome can reuse the image.
+    return client().generate_presigned_url(
+        "get_object", Params={"Bucket": bucket_name, "Key": key}, ExpiresIn=600
+    )
+
+
+def cover_preview(asset):
+    """Only call after checking the owner and latest completed job."""
+    if not asset or not cloud(asset) or not bucket or asset.kind not in ("cover", "scene_image"):
+        return None
+    try:
+        params = ref(asset)
+        return _preview_link(params["Bucket"], params["Key"], int(time.time()) // 300)
+    except Exception:
+        log.warning("Preview signing unavailable. Using the authenticated media route.")
+        return None
+
+
 def redirect(a,filename=None):
     from fastapi.responses import RedirectResponse
     from urllib.parse import quote

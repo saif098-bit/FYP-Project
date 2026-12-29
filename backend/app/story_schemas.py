@@ -115,6 +115,11 @@ class StoryOut(BaseModel):
         return AGE_LABELS.get(self.age_group, self.age_group)
 
 
+class StoryListItem(StoryOut):
+    cover_url: str | None = None
+    cover_preview_url: str | None = None
+
+
 class StoryListOut(BaseModel):
-    items: list[StoryOut]
+    items: list[StoryListItem]
     total: int

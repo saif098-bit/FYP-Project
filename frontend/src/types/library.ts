@@ -42,6 +42,7 @@ export interface StoryContent {
 export interface Experience {
   story: Story
   completed_at: string | null
+  cover_preview_url?: string | null
   curious_image_url: string | null
   content: StoryContent | null
   warnings: string[]
@@ -51,6 +52,7 @@ export interface Experience {
 export interface HistoryItem {
   story: Story
   completed_at: string | null
+  cover_preview_url?: string | null
   cover_url: string | null
   has_video: boolean
   page_count: number

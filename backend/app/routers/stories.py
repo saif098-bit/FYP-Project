@@ -1,15 +1,16 @@
 import logging
 import uuid
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..database import get_db
+from ..generation_models import GenerationJob, StoryAsset
 from ..models import Story, User, utcnow
 from ..schemas import MessageOut
 from ..story_options import MAX_STORIES_PER_USER
-from ..story_schemas import StoryIn, StoryListOut, StoryOut
+from ..story_schemas import StoryIn, StoryListItem, StoryListOut, StoryOut
 from .auth import api_error, get_current_user, require_csrf_header
 
 log = logging.getLogger("storyspark.stories")
@@ -33,15 +34,44 @@ def get_owned_story(db: Session, user: User, story_id: str, *, lock: bool = Fals
 
 @router.get("", response_model=StoryListOut)
 def list_stories(
+    response: Response,
     limit: int = Query(50, ge=1, le=100),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    total = db.scalar(select(func.count()).select_from(Story).where(Story.user_id == user.id, Story.language == "en")) or 0
-    rows = db.scalars(
-        select(Story).where(Story.user_id == user.id, Story.language == "en").order_by(Story.updated_at.desc()).limit(limit)
+    from ..cloud_media import cover_preview
+
+    response.headers["Cache-Control"] = "private, no-store"
+    # One query for the page, total and owner-scoped artwork. Pick the job first
+    # so a missing cover never falls back to an older generation.
+    latest = (
+        select(GenerationJob.id)
+        .where(GenerationJob.story_id == Story.id, GenerationJob.user_id == user.id,
+               GenerationJob.status == "completed")
+        .order_by(GenerationJob.created_at.desc(), GenerationJob.id.desc())
+        .limit(1).correlate(Story).scalar_subquery()
+    )
+    cover = (
+        select(StoryAsset.id)
+        .where(StoryAsset.story_id == Story.id, StoryAsset.user_id == user.id,
+               StoryAsset.job_id == latest, StoryAsset.kind.in_(("cover", "scene_image")))
+        .order_by(StoryAsset.kind, StoryAsset.page_index)
+        .limit(1).correlate(Story).scalar_subquery()
+    )
+    rows = db.execute(
+        select(Story, StoryAsset, func.count().over())
+        .outerjoin(StoryAsset, StoryAsset.id == cover)
+        .where(Story.user_id == user.id, Story.language == "en")
+        .order_by(Story.updated_at.desc()).limit(limit)
     ).all()
-    return StoryListOut(items=[StoryOut.model_validate(r) for r in rows], total=total)
+    items = []
+    for story, asset, _ in rows:
+        item = StoryListItem.model_validate(story)
+        if asset and story.status == "completed":
+            item.cover_url = f"/api/stories/{story.id}/media/{asset.kind}?index={asset.page_index}"
+            item.cover_preview_url = cover_preview(asset)
+        items.append(item)
+    return StoryListOut(items=items, total=rows[0][2] if rows else 0)
 
 
 @router.post("", response_model=StoryOut, status_code=201)

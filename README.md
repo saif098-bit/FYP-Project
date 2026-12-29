@@ -6,9 +6,32 @@ The user-facing brand is **Lernova AI**. Existing service, workflow, and directo
 
 > Story generation depends on configured n8n credentials and external AI providers. The source includes the workflow and local media services, but those third-party calls are not a self-contained offline feature.
 
-## Phase 20 release
+## Phase 21 · Faster story covers
 
 [Open Lernova](https://lernova-cloud-library.vercel.app) · [Sign in](https://lernova-cloud-library.vercel.app/login) · [Hybrid setup](HYBRID-DEPLOYMENT.md) · [Test history](MILESTONES.md)
+
+![Lernova AI home page with the Dragon L logo](docs/screens/Lernova-dragon.jpg)
+
+The dashboard now displays covers as soon as the story list arrives. History loads separately. **My Stories** shows artwork for completed stories, using the first scene when there is no dedicated cover. The lesson and video player reuse the same private preview when available.
+
+The server checks ownership before signing a short-lived R2 link. A local file or expired preview uses the authenticated media route. The original illustrations stay intact. First loads still depend on image size and connection speed.
+
+### Inside Lernova
+
+These screenshots show the current interface with sample data.
+
+| Story studio | Learner progress |
+| --- | --- |
+| ![Story brief and topic suggestions](docs/screens/Story-studio-dragon.jpg) | ![Learner charts and activity results](docs/screens/Learner-progress-dragon.jpg) |
+
+<details>
+<summary>View the administration dashboard</summary>
+
+![Administration overview with the light Dragon L mark](docs/screens/Admin-overview-dragon.jpg)
+
+</details>
+
+## Phase 20 · Session recovery and workflow layout
 
 ### Returning to a lesson
 
@@ -48,21 +71,15 @@ GitHub Actions tests phase branches and pull requests. A push to `main` runs the
 
 ## Review the project
 
-**[View phases 01–20 in order](#phases-0120)** · [Latest cumulative checks](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Amain)
+**[View phases 01–21 in order](#phases-0121)** · [Latest cumulative checks](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Amain)
 
 [![Cumulative CI](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml/badge.svg?branch=main)](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml)
 
-![Lernova home page with an illustrated storybook](docs/screens/Lernova.jpg)
-
-| Story studio | Administration |
-| --- | --- |
-| ![Four-step story editor](docs/screens/Story-studio.jpg) | ![Admin overview using synthetic data](docs/screens/Admin-overview.jpg) |
-
-These previews use sample data. The 20 branches below track cumulative verification milestones for the application. Open a branch to inspect its code or select **Runs** to check the latest result for its commit. [Detailed test scope](MILESTONES.md)
+The 21 branches below track cumulative verification milestones for the application. Open a branch to inspect its code or select **Runs** to check the latest result for its commit. [Detailed test scope](MILESTONES.md)
 
 The scenario readability follow-up uses short, distinct learner names and one connected paragraph for each everyday situation. Full entered names remain attached to activity results. The authoring template also asks for relevant details and clear pronoun references. [Implementation and test scope](MILESTONES.md#scenario-readability-follow-up)
 
-### Phases 01–20
+### Phases 01–21
 
 | Branch | Added coverage | GitHub Actions |
 | --- | --- | --- |
@@ -86,6 +103,7 @@ The scenario readability follow-up uses short, distinct learner names and one co
 | [phase-18-planner-recovery](https://github.com/saif098-bit/FYP-Project/tree/phase-18-planner-recovery) | Story planner JSON recovery | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-18-planner-recovery) |
 | [phase-19-story-reliability](https://github.com/saif098-bit/FYP-Project/tree/phase-19-story-reliability) | Visual continuity, image recovery and quiz quality | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-19-story-reliability) |
 | [phase-20-session-and-canvas](https://github.com/saif098-bit/FYP-Project/tree/phase-20-session-and-canvas) | Learner session recovery, last page and canvas layout | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-20-session-and-canvas) |
+| [phase-21-cover-performance](https://github.com/saif098-bit/FYP-Project/tree/phase-21-cover-performance) | Private story previews, faster dashboard and cover fallback | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-21-cover-performance) |
 
 ### What the checks demonstrate
 

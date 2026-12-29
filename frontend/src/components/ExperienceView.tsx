@@ -40,7 +40,7 @@ export function ExperienceView({ data, step: requestedStep, onStep }: Props) {
         <section className="exp-card" aria-labelledby="exp-title">
           <h2 id="exp-title">Get Curious</h2>
           {data.curious_image_url && (
-            <MediaImage src={resolve(data.curious_image_url)} alt="A picture from the story" className="exp-image" loading="eager" />
+            <MediaImage preview={data.cover_preview_url} src={resolve(data.curious_image_url)} alt="A picture from the story" className="exp-image" loading="eager" />
           )}
           {!!content?.characters?.length && <details className="cast-list">
             <summary>Meet the characters</summary>
@@ -66,6 +66,7 @@ export function ExperienceView({ data, step: requestedStep, onStep }: Props) {
           {assets.video ? (
             <VideoPlayer
               src={resolve(assets.video.url)}
+              preview={data.cover_preview_url}
               poster={data.curious_image_url ? resolve(data.curious_image_url) : undefined}
               title={story.title}
             />

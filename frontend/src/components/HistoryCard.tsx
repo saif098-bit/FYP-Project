@@ -9,12 +9,17 @@ import { Button } from './Button'
 import { DownloadButton } from './DownloadButton'
 import { Icon } from './Icon'
 
-function Thumb({ src }: { src: string | null }) {
+function Thumb({ item, eager }: { item: HistoryItem; eager: boolean }) {
+  const [rejected, setRejected] = useState<string>()
+  const src = item.cover_url
+  const direct = item.cover_preview_url !== rejected ? item.cover_preview_url : null
   const [failed, setFailed] = useState(false)
   return (
     <div className="history-thumb">
       {src && !failed ? (
-        <img src={resolveMediaUrl(src, API_BASE_URL)} alt="" loading="lazy" onError={() => setFailed(true)} />
+        <img src={direct || resolveMediaUrl(src, API_BASE_URL)} alt="" referrerPolicy="no-referrer"
+          loading={eager ? 'eager' : 'lazy'} decoding="async"
+          onError={() => direct ? setRejected(direct) : setFailed(true)} />
       ) : (
         <Icon name="image" size={28} />
       )}
@@ -24,11 +29,12 @@ function Thumb({ src }: { src: string | null }) {
 
 interface Props {
   item: HistoryItem
+  eager?: boolean
   onRetry: (storyId: string) => void
   retrying: boolean
 }
 
-export function HistoryCard({ item, onRetry, retrying }: Props) {
+export function HistoryCard({ item, eager = false, onRetry, retrying }: Props) {
   const { story } = item
   const files = storyFiles(story.id, API_BASE_URL)
   const done = story.status === 'completed'
@@ -36,7 +42,7 @@ export function HistoryCard({ item, onRetry, retrying }: Props) {
 
   return (
     <li className="story-card history-card">
-      {done && <Thumb src={item.cover_url} />}
+      {done && <Thumb item={item} eager={eager} />}
       <div className="story-badges history-badges">
         <span className="chip chip-age">{story.age_group_label}</span>
         <span className={statusChipClass(story.status)}>{STATUS_LABELS[story.status] ?? story.status}</span>

@@ -9,6 +9,7 @@ import { resolveMediaUrl } from '../utils/experience'
 import { Icon } from './Icon'
 
 interface Props {
+  eager?: boolean
   material?: HistoryItem
   story: Story
   onDelete?: (story: Story) => void
@@ -16,13 +17,16 @@ interface Props {
   generating?: boolean // a request to start generation is in flight for this card
 }
 
-export function StoryCard({ story, material, onDelete, onGenerate, generating = false }: Props) {
+export function StoryCard({ story, material, eager, onDelete, onGenerate, generating = false }: Props) {
+  const cover = story.cover_url ?? material?.cover_url
   const n = story.learning_objectives.length
   const inProgress = story.status === 'queued' || story.status === 'generating'
   const canGenerate = onGenerate !== undefined && (story.status === 'draft' || story.status === 'failed')
   return (
     <li className="story-card">
-      {material?.cover_url && <MediaImage src={resolveMediaUrl(material.cover_url,API_BASE_URL)} alt="" className="recent-cover" />}
+      {cover && <MediaImage src={resolveMediaUrl(cover, API_BASE_URL)}
+        preview={story.cover_preview_url ?? material?.cover_preview_url}
+        loading={eager ? 'eager' : 'lazy'} alt="" className="recent-cover" />}
       <div className="story-badges">
         <span className="chip chip-age">{story.age_group_label}</span>
         <span className="chip chip-status">{STATUS_LABELS[story.status] ?? story.status}</span>

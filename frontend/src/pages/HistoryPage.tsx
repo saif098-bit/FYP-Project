@@ -119,8 +119,8 @@ export default function HistoryPage() {
       {state.status === 'ready' && state.items.length > 0 && (
         <>
           <ul className="story-grid">
-            {state.items.map((item) => (
-              <HistoryCard key={item.story.id} item={item} onRetry={(id) => void retry(id)} retrying={retryingId === item.story.id} />
+            {state.items.map((item, index) => (
+              <HistoryCard key={item.story.id} item={item} eager={index < 3} onRetry={(id) => void retry(id)} retrying={retryingId === item.story.id} />
             ))}
           </ul>
           <p className="history-foot">
