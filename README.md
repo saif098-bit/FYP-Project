@@ -6,6 +6,46 @@ The user-facing brand is **Lernova AI**. Existing service, workflow, and directo
 
 > Story generation depends on configured n8n credentials and external AI providers. The source includes the workflow and local media services, but those third-party calls are not a self-contained offline feature.
 
+## Phase 20 release
+
+[Open Lernova](https://lernova-cloud-library.vercel.app) · [Sign in](https://lernova-cloud-library.vercel.app/login) · [Hybrid setup](HYBRID-DEPLOYMENT.md) · [Test history](MILESTONES.md)
+
+### Returning to a lesson
+
+1. Sign in as a learner. **Keep me signed in for 30 days** is selected by default. Clear it on a shared device and sign out when finished.
+2. Open a completed story, continue to the video and choose **Try the activities**.
+3. Close the browser, then reopen the [Lernova home page](https://lernova-cloud-library.vercel.app/) in the same browser profile. With a valid session, the site returns to the last supported page and story step.
+
+The browser saves a page address for each learner. The server checks the secure, HTTP-only session cookie before the app opens a private page. A short connection failure triggers retries. If the initial check still cannot finish, **Try again** repeats the session check. Signing out clears the saved page. A session can expire or be revoked before 30 days. Private browsing, cleared cookies and a different device can also require a new sign-in.
+
+Switching tabs keeps the open form in memory. Save a draft before closing the browser to keep unfinished text. The resume feature tracks the lesson step, not the exact video timestamp. Administrators still verify their email code and use a separate session policy.
+
+### What was verified
+
+| Check | Phase 20 result |
+| --- | --- |
+| [Branch checks](https://github.com/saif098-bit/FYP-Project/actions/runs/52490915682) | All 20 phases passed, including simulated session failures, account isolation, sign-out and canvas spacing. |
+| [Main checks and automatic deployment](https://github.com/saif098-bit/FYP-Project/actions/runs/52491376868) | All 20 phases passed again. Vercel served [commit `c7ca242`](https://github.com/saif098-bit/FYP-Project/commit/c7ca2426733a14f7695a8d37d344843d4e4da7a7) on the production URL. |
+| Live learner sign-in | A QA account reopened Progress in a second tab, recovered from a brief connection loss and resumed the same story quiz after a full Chrome restart. |
+| Mobile-width checks | At 390 px, reload and the sign-in link returned to the quiz. After sign-out, a protected page required login again. |
+| Workflow editor | The published canvas reopened with 98 processing nodes, five section panels and 111 connections. Only positions changed. The layout check preserved branch order. |
+
+The live test used desktop Chrome at 1440 px and 390 px. It verified the cookie expiry setting, not 30 days of elapsed use. It used an existing story without starting generation or submitting answers.
+
+### Deployment and availability
+
+| Service | Responsibility |
+| --- | --- |
+| Vercel | Serves React and FastAPI on one HTTPS origin. |
+| Neon PostgreSQL | Stores accounts, stories, progress and generation jobs. |
+| Private Cloudflare R2 | Stores cloud media, including videos and comic PDFs. |
+| Gmail API | Delivers verification, password reset and administrator codes for the cloud site. |
+| Local Docker worker | Runs story generation through n8n, Piper and the renderer. |
+
+With the worker offline, users can still sign in, open cloud-backed stories and access the admin portal. New generation needs the worker and its media services. Files available only on a local disk must be copied to cloud storage before they can be served independently.
+
+GitHub Actions tests phase branches and pull requests. A push to `main` runs the full suite before staging a Vercel build. The [release script](deploy/release.mjs) checks the commit and production alias, promotes the build and checks site health. It attempts to restore the previous deployment if those checks fail. The web release leaves Docker, the published workflow and database migrations under separate control.
+
 ## Review the project
 
 **[View phases 01–20 in order](#phases-0120)** · [Latest cumulative checks](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Amain)
@@ -18,7 +58,7 @@ The user-facing brand is **Lernova AI**. Existing service, workflow, and directo
 | --- | --- |
 | ![Four-step story editor](docs/screens/Story-studio.jpg) | ![Admin overview using synthetic data](docs/screens/Admin-overview.jpg) |
 
-These previews use sample data. The fifteen branches below are cumulative verification milestones built on the already existing application. Open a branch to inspect its code or select **Runs** to check the latest result for its commit. [Detailed test scope](MILESTONES.md)
+These previews use sample data. The 20 branches below track cumulative verification milestones for the application. Open a branch to inspect its code or select **Runs** to check the latest result for its commit. [Detailed test scope](MILESTONES.md)
 
 The scenario readability follow-up uses short, distinct learner names and one connected paragraph for each everyday situation. Full entered names remain attached to activity results. The authoring template also asks for relevant details and clear pronoun references. [Implementation and test scope](MILESTONES.md#scenario-readability-follow-up)
 
@@ -87,6 +127,8 @@ See [the hybrid deployment guide](HYBRID-DEPLOYMENT.md) for the cloud library an
 | Runtime | Docker Compose; Vite development server for frontend development |
 
 ## Architecture
+
+The diagram below describes the local Docker stack. See [deployment and availability](#deployment-and-availability) for the hosted library.
 
 ```mermaid
 flowchart LR
@@ -211,7 +253,7 @@ The application creates SQLAlchemy metadata at startup and applies additive comp
 - Registration, email verification, and password reset use purpose-specific email codes. Regular learner sign-in uses email and password; administrator sign-in adds a separate email code.
 - Passwords use bcrypt hashes; the browser session is a signed JWT in an HTTP-only cookie. Browser-originated non-GET API requests require the `X-Requested-With: StorySpark` CSRF header; n8n callbacks use server-to-server secrets instead.
 - Admin sign-in requires the account password and an additional email code. Admin routes recheck the current role and session verification.
-- There is no default administrator. A server operator can authorize a verified account or create/invite an admin with `backend/app/tools_admin.py`. SMTP must be configured for invitation and admin sign-in codes.
+- There is no default administrator. A server operator can authorize a verified account or create/invite an admin with `backend/app/tools_admin.py`. Configure the email provider for your deployment before sending invitations or sign-in codes.
 
 From `backend/` with its environment configured and the database reachable, `..\.venv\Scripts\python.exe -m app.tools_admin admin@example.com` promotes an existing verified account. Add `--invite` to create an administrator account whose owner sets a password through the reset flow.
 
@@ -251,7 +293,7 @@ Important details:
 - Generation tuning variables include `GENERATION_MAX_CONCURRENT` (default `1`), `GENERATION_MAX_PER_DAY` (`10`), `DISPATCH_TIMEOUT_SECONDS` (`15`), `STALE_DISPATCHED_MINUTES` (`10`), `STALE_RUNNING_MINUTES` (`45`), `SWEEPER_INTERVAL_SECONDS` (`30`), `MEDIA_DIR` (`media`), `MAX_IMAGE_MB` (`10`), `MAX_VIDEO_MB` (`300`), and `MAX_COMIC_PAGES` (`40`). `ASSESSMENT_DELAY_HOURS` defaults to `24`.
 - `VELOURA_ENCRYPTED_CREDENTIALS` must be a Base64-encoded JSON array of n8n encrypted credential records compatible with the configured n8n encryption key. The template is only a placeholder; no usable credential bundle is included.
 - The three Cloudflare `CF_ACCOUNT_*` values named in `docker-compose.yml` must match their workflow placeholders and be 32-character hexadecimal account IDs.
-- SMTP is required for registration, password reset, admin login, and account notifications. A missing SMTP configuration leaves those email-dependent operations unavailable.
+- Configure SMTP for the local email service or the Gmail API for the hybrid deployment. See [cloud email configuration](HYBRID-DEPLOYMENT.md#cloud-deployment).
 - For local backend development, set `N8N_WEBHOOK_URL` to the active n8n production webhook, typically `http://localhost:5678/webhook/storyspark-generate`, and set `N8N_CALLBACK_BASE_URL` to an address reachable from the Docker containers, typically `http://host.docker.internal:8000`.
 - For the all-Docker deployment, Compose sets the internal callback and webhook addresses automatically. `MEDIA_DIR` defaults to `backend/media` for a local backend; the `web` container uses its named media volume.
 - Optional Piper tuning includes `VOICE_DIR`, `DEFAULT_VOICE`, `PREFER_HIGH_QUALITY`, `NORMALIZE_LOUDNESS`, `TARGET_RMS`, `MAX_GAIN_DB`, `SOFT_LIMIT`, `PAD_START_SECONDS`, `PAD_END_SECONDS`, `GAP_BETWEEN_SEGMENTS_SECONDS`, `DEFAULT_SENTENCE_SILENCE`, and `FADE_SECONDS`. Renderer paths can be set with `ASSETS_DIR`, `OUTPUT_DIR`, and `MUSIC_DIR`. The services provide defaults; inspect their service modules before overriding them.
@@ -302,6 +344,8 @@ Set `FRONTEND_ORIGIN=http://localhost:5173` in `backend/.env` for Vite developme
 
 ## Tests and verification
 
+For Phase 20, run `node checks/phase20_canvas.cjs` from the repository root. To test session recovery, build the frontend and serve the build at `http://127.0.0.1:4197`. With Chrome and `playwright-core` available, run `node checks/phase20_browser.cjs`. The browser test uses simulated accounts. See the [CI workflow](.github/workflows/lernova.yml) for the exact commands.
+
 Run commands from the indicated directories:
 
 ```powershell
@@ -324,7 +368,7 @@ Unit tests and configuration validation do not prove that live Groq, NVIDIA, Clo
 
 ## Example media
 
-These are sample story assets included with the frontend, not screenshots of a running deployment. No captured UI screenshots are tracked in the project:
+The following samples ship with the frontend. The interface previews above use sample data.
 
 ![Sample story illustration](frontend/src/assets/garden.webp)
 
