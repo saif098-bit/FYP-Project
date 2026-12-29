@@ -1,4 +1,6 @@
-import { Navigate, Outlet } from 'react-router-dom'
+import { useEffect } from 'react'
+import { rememberPage, resumePage } from '../utils/resume'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 function Splash() {
@@ -11,7 +13,11 @@ function Splash() {
 }
 
 export function ProtectedRoute() {
+  const { pathname, search } = useLocation()
   const { user, loading } = useAuth()
+  useEffect(() => {
+    if (user) rememberPage(user, pathname, search)
+  }, [user, pathname, search])
   if (loading) return <Splash />
   return user ? <Outlet /> : <Navigate to="/login" replace />
 }
@@ -19,5 +25,5 @@ export function ProtectedRoute() {
 export function PublicOnlyRoute() {
   const { user, loading } = useAuth()
   if (loading) return <Splash />
-  return user ? <Navigate to={user.role === 'admin' ? '/admin' : '/dashboard'} replace /> : <Outlet />
+  return user ? <Navigate to={resumePage(user)} replace /> : <Outlet />
 }

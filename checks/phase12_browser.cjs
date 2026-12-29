@@ -83,6 +83,10 @@ async function run() {
     await page.goto(base + '/stories/fixture/learn?step=watch')
     await page.getByRole('button', { name: 'Try the activities', exact: true }).click()
     await page.getByRole('textbox', { name: /^Name or nickname$/ }).waitFor()
+    // A signed-in reader reopening the site should land back on this story and activity.
+    await page.goto(base)
+    await page.waitForURL(base + '/stories/fixture/learn?step=quiz')
+    await page.getByRole('textbox', { name: /^Name or nickname$/ }).waitFor()
     await page.getByRole('radio', { name: '2 learners' }).check()
     assert.equal(await page.getByRole('textbox', { name: /Learner \d name/ }).count(), 2)
     await page.getByRole('radio', { name: '3 learners' }).check()

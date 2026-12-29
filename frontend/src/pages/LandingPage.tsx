@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { resumePage } from '../utils/resume'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import forest from '../assets/forest-1400.webp'
 import compact from '../assets/forest-720.webp'
 import { Logo } from '../components/Logo'
@@ -25,8 +26,13 @@ const journey = [['Choose a topic','Start with a subject, a saying or a story pi
 
 export default function LandingPage(){
   usePageMeta('Illustrated stories, videos and quizzes for ages 5–11','Create illustrated lessons, narrated videos, comics and learning activities with Lernova AI.')
-  const {user}=useAuth()
+  const {user,loading}=useAuth()
+  const location=useLocation()
   const [open,setOpen]=useState(false)
+  if (location.key === 'default' && !location.hash && !location.search) {
+    if (loading) return <div className="splash" role="status">Checking your session…</div>
+    if (user) return <Navigate to={resumePage(user)} replace />
+  }
   const start=user?'/stories/new':'/register'
   return <div className="landing atlas" id="home">
     <a className="skip-link" href="#public-main">Skip to content</a>

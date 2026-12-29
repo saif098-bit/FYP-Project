@@ -26,6 +26,7 @@ export async function request<T>(path: string, { method = 'GET', body, signal }:
       method,
       signal,
       credentials: 'include',
+      cache: path === '/auth/me' ? 'no-store' : 'default',
       headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'StorySpark' },
       body: body === undefined ? undefined : JSON.stringify(body),
     })

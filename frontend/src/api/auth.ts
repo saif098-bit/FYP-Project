@@ -17,7 +17,7 @@ export const authApi = {
   changeAdminPassword: (p: { current_password: string; password: string; confirm_password: string }) =>
     request<{ message: string }>('/auth/admin/password', { method: 'PUT', body: p }),
   logout: () => request<{ message: string }>('/auth/logout', { method: 'POST' }),
-  me: () => request<User>('/auth/me'),
+  me: (signal?: AbortSignal) => request<User>('/auth/me', { signal }),
   forgotPassword: (email: string) => request<OtpSent>('/auth/forgot-password', { method: 'POST', body: { email } }),
   verifyResetCode: (email: string, code: string) =>
     request<{ reset_token: string }>('/auth/verify-reset-code', { method: 'POST', body: { email, code } }),

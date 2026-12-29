@@ -7,8 +7,8 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        -415,
-        20
+        60,
+        260
       ],
       "id": "003ecc8b-3632-4e28-9784-6eb08799816a",
       "name": "Manual Trigger"
@@ -22,8 +22,8 @@
       "type": "CUSTOM.velouraSceneImages",
       "typeVersion": 1,
       "position": [
-        300,
-        1490
+        312,
+        1780
       ],
       "id": "bea73356-959b-4e1a-af7c-2e67e51283eb",
       "name": "Generate Character Reference Image1",
@@ -40,8 +40,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3975,
-        1490
+        4024,
+        1780
       ],
       "id": "d017c0cb-0992-4b80-8b41-0bcffbd935b1",
       "name": "Verify All Scenes Generated",
@@ -55,8 +55,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2505,
-        1490
+        2400,
+        1780
       ],
       "id": "b9c29e98-642a-40d8-88f4-4053541268a9",
       "name": "Convert Final Scene to Binary1"
@@ -68,8 +68,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1770,
-        1490
+        1704,
+        1780
       ],
       "id": "3dd28309-edde-4c9a-8dfa-526e0cda769b",
       "name": "Prepare Scene Reference Images"
@@ -81,8 +81,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1525,
-        1490
+        1472,
+        1780
       ],
       "id": "d89aa529-a04f-4036-9c24-ae935dd9a24d",
       "name": "Build Scene Reference + Prompt"
@@ -94,8 +94,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1035,
-        1490
+        1008,
+        1780
       ],
       "id": "0f34d521-40cc-4a0c-9bf1-5c383eac1676",
       "name": "Build Character Reference Map"
@@ -107,8 +107,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        790,
-        1490
+        776,
+        1780
       ],
       "id": "bba4fd28-ff44-451a-a8f6-e668dab82990",
       "name": "Prepare Character Images"
@@ -120,8 +120,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1280,
-        1490
+        1240,
+        1780
       ],
       "id": "e41ad6f4-95df-44ea-8d51-c82418bf415f",
       "name": "Split Scenes"
@@ -133,8 +133,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        545,
-        1490
+        544,
+        1780
       ],
       "id": "58e8ec27-638d-40a3-837a-7606e06c6fbd",
       "name": "Convert to Binary Image"
@@ -146,8 +146,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        55,
-        1490
+        80,
+        1780
       ],
       "id": "a07fdc62-b0a5-4a91-ae74-06295d282c00",
       "name": "Extract Characters for Reference Images"
@@ -161,8 +161,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1770,
-        755
+        1824,
+        1020
       ]
     },
     {
@@ -172,8 +172,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        55,
-        755
+        60,
+        1020
       ],
       "id": "954fabb0-645e-46c4-898e-a787d76645f2",
       "name": "Prepare Phase 3 Input"
@@ -187,8 +187,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2260,
-        20
+        2340,
+        260
       ]
     },
     {
@@ -200,8 +200,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1280,
-        20
+        1390,
+        260
       ]
     },
     {
@@ -218,8 +218,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1,
       "position": [
-        545,
-        20
+        820,
+        260
       ]
     },
     {
@@ -229,8 +229,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        300,
-        20
+        440,
+        260
       ],
       "id": "7f55e60c-96ce-4dfd-af64-037d238366ab",
       "name": "Input"
@@ -242,8 +242,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2015,
-        755
+        2020,
+        1020
       ],
       "id": "3adb8dcb-2901-4f32-a61c-80531819a351",
       "name": "Prepare Phase 5 Input"
@@ -255,8 +255,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2260,
-        755
+        2216,
+        1020
       ],
       "id": "3460aaae-2154-43e4-a469-9f258dc1157e",
       "name": "Build Batches"
@@ -268,8 +268,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2505,
-        915
+        2510,
+        1220
       ],
       "id": "4d786158-4f46-4e4b-b42e-536f77be3ba4",
       "name": "Build Request"
@@ -281,8 +281,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2995,
-        915
+        3098,
+        1220
       ],
       "id": "2dd49457-ffe7-4426-b968-6caafd2a4a69",
       "name": "Validation3"
@@ -294,8 +294,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2750,
-        755
+        2608,
+        1020
       ],
       "id": "9c261262-2710-4734-82ef-95221d6198df",
       "name": "Final Report"
@@ -314,8 +314,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1,
       "position": [
-        300,
-        2225
+        544,
+        2540
       ]
     },
     {
@@ -325,8 +325,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        55,
-        2225
+        80,
+        2540
       ],
       "id": "5b366d74-e4a3-4ea7-bf24-932b98475968",
       "name": "Build Comic Planner Request"
@@ -338,8 +338,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        545,
-        2225
+        776,
+        2540
       ],
       "id": "1c0d425a-f9ea-4eb0-8b7f-e0dc5fd16f50",
       "name": "Panel JSON Validation"
@@ -351,8 +351,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2505,
-        2225
+        2632,
+        2540
       ],
       "id": "de3c75ef-fc0f-47ac-9171-b8a8413dabba",
       "name": "Crop Comic Panels"
@@ -364,8 +364,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2750,
-        2225
+        2864,
+        2540
       ],
       "id": "263ea149-99a3-4952-ab07-7651745bbc4c",
       "name": "Comic Page Layout"
@@ -377,8 +377,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3485,
-        2225
+        3560,
+        2540
       ],
       "id": "316887f9-a8e7-466c-97af-e60def89e062",
       "name": "Add Bubbles and Captions"
@@ -390,8 +390,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2995,
-        2225
+        3096,
+        2540
       ],
       "id": "b5b662fe-f05f-4808-9700-ecbdd6f24a20",
       "name": "Build Speaker Locator Requests"
@@ -403,8 +403,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1770,
-        2225
+        1936,
+        2540
       ],
       "id": "a3570b6a-e8b6-4dcd-b4f4-e84e62456067",
       "name": "Build Scene Locator Requests"
@@ -416,8 +416,8 @@
       "type": "CUSTOM.velouraGroq",
       "typeVersion": 1,
       "position": [
-        2015,
-        2225
+        2168,
+        2540
       ],
       "id": "30a3bc8a-b1b9-43be-8774-c8c6f443ecc8",
       "name": "Locate Characters (Groq Vision)1",
@@ -434,8 +434,8 @@
       "type": "CUSTOM.velouraGroq",
       "typeVersion": 1,
       "position": [
-        3240,
-        2225
+        3328,
+        2540
       ],
       "id": "bf339a2c-bbe5-4284-bcf7-5e4c58f5b156",
       "name": "Locate Speakers (Groq Vision)1",
@@ -473,8 +473,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        2260,
-        2225
+        2400,
+        2540
       ],
       "id": "e5e53a89-a052-40aa-9ec5-32c74c653ee9",
       "name": "All Scenes Done?"
@@ -486,8 +486,8 @@
       "type": "CUSTOM.velouraGroq",
       "typeVersion": 1,
       "position": [
-        3730,
-        2225
+        3792,
+        2540
       ],
       "id": "98f5c139-3fe4-442f-8392-20abada92b52",
       "name": "Add Opening Pages",
@@ -504,8 +504,8 @@
       "type": "CUSTOM.velouraGroq",
       "typeVersion": 1,
       "position": [
-        1280,
-        2225
+        1472,
+        2540
       ],
       "id": "e58805c6-7406-413f-b5d9-6e71f3c958e6",
       "name": "Story QA Check",
@@ -524,8 +524,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3240,
-        1490
+        3328,
+        1780
       ]
     },
     {
@@ -537,8 +537,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2900,
-        1810
+        2632,
+        1780
       ]
     },
     {
@@ -555,8 +555,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1,
       "position": [
-        3140,
-        1810
+        3096,
+        1780
       ]
     },
     {
@@ -587,8 +587,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        3485,
-        1490
+        3560,
+        1780
       ],
       "id": "b63a6d38-26d6-49bd-8c03-8be2fe5304a1",
       "name": "Needs Redraw"
@@ -600,8 +600,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3485,
-        1650
+        3560,
+        1980
       ],
       "id": "b96c51b4-7d55-465d-8664-290d4e1688e0",
       "name": "Prepare Regeneration"
@@ -634,8 +634,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        3730,
-        1490
+        3792,
+        1780
       ],
       "id": "a9bfec19-7dab-4129-9c67-c8fee9430623",
       "name": "Still Checking?"
@@ -647,8 +647,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        55,
-        2960
+        96,
+        3300
       ],
       "id": "44e8d0bb-7052-4072-a51c-84a242fb8657",
       "name": "Build Segment TTS Requests"
@@ -678,8 +678,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        300,
-        2960
+        296,
+        3300
       ],
       "id": "260e239f-10a2-46ba-bee3-9c6f0b51f14f",
       "name": "Piper Segment TTS",
@@ -693,8 +693,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        545,
-        2960
+        496,
+        3300
       ],
       "id": "041406d4-63c5-479e-9573-0ae342287903",
       "name": "Build Video Payload"
@@ -728,8 +728,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        1280,
-        2960
+        1096,
+        3300
       ],
       "id": "03ccde29-f77b-4922-b734-d0d90b81f829",
       "name": "Render Video"
@@ -744,8 +744,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        55,
-        180
+        250,
+        460
       ],
       "id": "b5c5463e-4c33-450e-961e-24b10fb09851",
       "name": "StorySpark Webhook",
@@ -762,8 +762,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        300,
-        -100
+        630,
+        80
       ],
       "id": "6ef437e1-3618-4f9f-822e-b732ae50e05c",
       "name": "SS Progress: planning started"
@@ -775,8 +775,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2260,
-        -100
+        2340,
+        80
       ],
       "id": "cc9e2c0a-85ba-408f-9917-c1ee0f81d765",
       "name": "SS Progress: plan ready"
@@ -788,8 +788,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1035,
-        1370
+        1008,
+        1600
       ],
       "id": "96bc617c-aae2-413b-8829-2fa8bf6142ba",
       "name": "SS Progress: characters ready"
@@ -801,8 +801,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2750,
-        635
+        2804,
+        840
       ],
       "id": "fe0768ac-d77b-4fb4-820c-32c83faa9b91",
       "name": "SS Progress: script ready"
@@ -814,8 +814,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1280,
-        1370
+        1240,
+        1600
       ],
       "id": "db3ab70f-d025-4211-a86a-42280f96ede9",
       "name": "SS Progress: drawing scenes"
@@ -827,8 +827,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3975,
-        1370
+        4024,
+        1600
       ],
       "id": "a9a6417b-67e7-4b83-9d4f-0b17b68897fb",
       "name": "SS Progress: scenes drawn"
@@ -840,8 +840,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3730,
-        1370
+        3792,
+        1600
       ],
       "id": "733e7a9b-8cfe-4d17-a8ab-b854d31fa635",
       "name": "SS Progress: comic started"
@@ -853,8 +853,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3730,
-        2105
+        3792,
+        2360
       ],
       "id": "6ed21f29-1926-4e0b-a8fe-57cbe19f0798",
       "name": "SS Progress: pages ready"
@@ -866,8 +866,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        300,
-        2840
+        496,
+        3120
       ],
       "id": "67e27be7-7719-41e6-b0eb-ce9310dd0512",
       "name": "SS Progress: narration ready"
@@ -879,8 +879,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1525,
-        2960
+        1296,
+        3300
       ],
       "id": "35c8a17f-6ba1-4241-90af-71a2f581e152",
       "name": "SS Build Uploads"
@@ -912,8 +912,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        1770,
-        2960
+        1496,
+        3300
       ],
       "id": "a89b2109-4e91-4d92-b2e9-4008e135661b",
       "name": "SS Upload File",
@@ -927,8 +927,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2015,
-        2960
+        1696,
+        3300
       ],
       "id": "58c398f6-84a8-466f-806d-b0ea3413fb4d",
       "name": "SS Finish"
@@ -938,8 +938,8 @@
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
       "position": [
-        2260,
-        2960
+        2096,
+        3300
       ],
       "id": "c5ce6b61-b871-4906-a942-d2ce776e05c6",
       "name": "SS Error Trigger"
@@ -960,8 +960,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        2260,
-        3120
+        2296,
+        3300
       ],
       "id": "7c2dc67b-c8b4-43dc-b28e-90c05e411ceb",
       "name": "SS Report Failure",
@@ -980,8 +980,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        790,
-        2960
+        696,
+        3300
       ]
     },
     {
@@ -993,8 +993,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1035,
-        2960
+        896,
+        3300
       ]
     },
     {
@@ -1006,8 +1006,8 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        1035,
-        180
+        1200,
+        460
       ]
     },
     {
@@ -1021,8 +1021,8 @@
       "type": "CUSTOM.velouraSceneImages",
       "typeVersion": 1,
       "position": [
-        2260,
-        1490
+        2168,
+        1780
       ],
       "notesInFlow": true,
       "credentials": {
@@ -1041,8 +1041,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        790,
-        755
+        844,
+        1020
       ]
     },
     {
@@ -1073,8 +1073,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        1035,
-        755
+        1040,
+        1020
       ],
       "id": "cd6a84ca-f3ef-4839-801a-900d65ecdd5b",
       "name": "Scene JSON OK?"
@@ -1109,8 +1109,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        1035,
-        20
+        1200,
+        260
       ]
     },
     {
@@ -1127,8 +1127,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1,
       "position": [
-        1525,
-        20
+        1770,
+        260
       ]
     },
     {
@@ -1161,8 +1161,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        2015,
-        20
+        2150,
+        260
       ]
     },
     {
@@ -1174,8 +1174,8 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        2015,
-        180
+        2150,
+        460
       ]
     },
     {
@@ -1192,8 +1192,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1,
       "position": [
-        545,
-        755
+        648,
+        1020
       ]
     },
     {
@@ -1205,8 +1205,8 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        1035,
-        915
+        1040,
+        1220
       ]
     },
     {
@@ -1218,8 +1218,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1280,
-        755
+        1236,
+        1020
       ]
     },
     {
@@ -1236,8 +1236,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1,
       "position": [
-        1525,
-        755
+        1628,
+        1020
       ]
     },
     {
@@ -1254,8 +1254,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1,
       "position": [
-        2750,
-        915
+        2902,
+        1220
       ]
     },
     {
@@ -1266,8 +1266,8 @@
       "type": "CUSTOM.velouraSceneImages",
       "typeVersion": 1,
       "position": [
-        2015,
-        1490
+        1936,
+        1780
       ],
       "id": "3e316b9a-24a8-4ce2-96b9-463e0434b63f",
       "name": "Generate Scene Images",
@@ -1307,8 +1307,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        790,
-        2225
+        1008,
+        2540
       ]
     },
     {
@@ -1341,8 +1341,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        1525,
-        2225
+        1704,
+        2540
       ]
     },
     {
@@ -1354,8 +1354,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1035,
-        2225
+        1240,
+        2540
       ]
     },
     {
@@ -1367,8 +1367,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        790,
-        20
+        1010,
+        260
       ]
     },
     {
@@ -1380,8 +1380,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1770,
-        20
+        1960,
+        260
       ]
     },
     {
@@ -1391,8 +1391,8 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        3485,
-        1075
+        3490,
+        1220
       ],
       "id": "0309ecce-03d8-4067-b438-df91265d4b2f",
       "name": "Next Narration Batch"
@@ -1404,8 +1404,8 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        3485,
-        915
+        3490,
+        1020
       ],
       "id": "d83de75a-27e7-42a2-add4-5e5a7840c404",
       "name": "Wait for Narration Retry"
@@ -1438,8 +1438,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        3240,
-        915
+        3294,
+        1220
       ],
       "id": "9392fddb-2b1d-4b23-a8d9-f7e5436ae542",
       "name": "Narration Needs Repair?"
@@ -1451,8 +1451,8 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        2505,
-        755
+        2412,
+        1020
       ],
       "id": "f125f08e-2ecb-4176-96e4-64b6c7efb4cc",
       "name": "Loop Through Narration Batches"
@@ -1464,8 +1464,8 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        790,
-        2385
+        1008,
+        2740
       ],
       "id": "e0212419-e112-493b-aa35-ca42c9905716",
       "name": "Wait for Comic Retry"
@@ -1477,8 +1477,8 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        2260,
-        2385
+        2400,
+        2740
       ],
       "id": "6817681e-d5b4-4053-8414-5fb7a123aa3f",
       "name": "Wait for Next Scene Location"
@@ -1490,8 +1490,8 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        3240,
-        1650
+        3908,
+        1980
       ],
       "id": "1b12890f-6313-483e-a763-737680b9ded7",
       "name": "Wait for Image Review"
@@ -1509,7 +1509,7 @@
       "typeVersion": 1,
       "position": [
         0,
-        -200
+        0
       ]
     },
     {
@@ -1525,7 +1525,7 @@
       "typeVersion": 1,
       "position": [
         0,
-        535
+        760
       ]
     },
     {
@@ -1541,7 +1541,7 @@
       "typeVersion": 1,
       "position": [
         0,
-        1270
+        1520
       ]
     },
     {
@@ -1557,7 +1557,7 @@
       "typeVersion": 1,
       "position": [
         0,
-        2005
+        2280
       ]
     },
     {
@@ -1573,7 +1573,7 @@
       "typeVersion": 1,
       "position": [
         0,
-        2740
+        3040
       ]
     },
     {
@@ -1582,8 +1582,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        300,
-        755
+        256,
+        1020
       ],
       "parameters": {
         "jsCode": "const context = $input.first().json;\nconst { scene_outline: outline, character_bible: bible, _confirmedScenes = [], _retryIndexes, _scene_retry_note = '', _senseDelay, _scene_json_ok, ...plan } = context;\nconst indexes = _retryIndexes ?? outline.map((_, index) => index);\nreturn indexes.map(index => {\n  const sceneBrief = {\n    ...plan,\n    scene_id: 'scene_' + (index + 1),\n    scene_number: index + 1,\n    total_scenes: outline.length,\n    previous_outline: outline[index - 1] || 'Story beginning',\n    current_outline: outline[index],\n    next_outline: outline[index + 1] || 'Story ending',\n    character_bible: bible.map(character => ({\n      character_id: character.character_id,\n      name: character.name,\n      role: character.role,\n      species_kind: character.species_kind,\n      appearance: character.visual_identity_summary,\n      body_shape: character.visual_traits?.body_shape,\n    })),\n  };\n  sceneBrief.continuity_order = bible.map(c=>c.name);\n  return { json: {\n    scene_index: index,\n    body: {\n      model: 'sensenova-6.8-flash-lite',\n      stream: false,\n      max_tokens: Math.min(9000, 4600 + 1200 * ($runIndex || 0)),\n      reasoning_effort: 'none',\n      chat_template_kwargs: { enable_thinking: false },\n      temperature: 0.25,\n      response_format: { type: 'json_object' },\n      messages: [{ role: 'user', content: \"Write exactly one scene from the locked educational story. Keep JSON concise. Use only cast members from the bible, including any helper who speaks or handles objects. Keep the same room or outdoor setting for the same location. Treat any already resolved decision as a reflection, never as a new event. Treat the previous and next outlines as continuity guides. Write the CURRENT outline event in the present tense and answer the adventure question only if this is the final scene.\\n\\nKeep all field names. Use the supplied scene ID and integer scene number. List at least one exact character ID from the provided bible. Include all visible named characters and no offscreen characters. Use the canonical location and props. Depict one observable moment, with each visible character in a clear position natural to its exact species and body shape and each object in one physically possible state. Write visual_description as a short camera instruction for ONE frozen moment. Never draw a choice between alternatives. Use the current outline action. Do not bring forward later events or resolve pending decisions. Keep the final outcome for the last scene. Keep each visual check to one objective and directly visible fact. Choose a single stable instant that communicates the lesson without reading motion or intent. Show a visible result or clear interaction. If an event has several stages, describe only one in the illustration and keep the rest in narration. For moving objects use a definite visible location. Keep one copy of each recurring prop unless the brief requires multiples. Reuse the same setting, lighting and camera side. Prefer a three-quarter front view so each face and hairstyle is recognizable. Stage visible characters in continuity_order unless the story requires a change. Use exact directions, hand positions, counts, connections and landmarks only when essential to the learning objective or explicitly requested. For physical demonstrations clearly show the critical contact, direction and effect. Do not invent complex choreography, extra props or decorative requirements. Give exactly two visual checks of at most 14 words each. Check the core visible action and its visible evidence without adding new details. Keep visual_description under 40 words. Keep the action, art notes and narrated event consistent. Keep earlier trials in narration when comparing two results. Preserve the correct cause and effect in the key facts. Use short age-appropriate sentences.\\n\\nWhen the current outline contains DECISION:, reproduce that question and give three distinct choices with exactly one correct answer. Give each choice a short consequence, explanation and reflection. For other scenes use has_decision false, an empty question, and no choices. Give one short continuity phrase for each neighbor. Answer only with JSON matching the supplied shape.\\n\\nExample shape: {\\\"scenes\\\":[{\\\"scene_id\\\":\\\"scene_N\\\",\\\"scene_number\\\":1,\\\"title\\\":\\\"\\\",\\\"location\\\":\\\"\\\",\\\"characters\\\":[\\\"exact_character_id\\\"],\\\"story_action\\\":\\\"\\\",\\\"learning_objective\\\":\\\"\\\",\\\"educational_concept\\\":\\\"\\\",\\\"visual_description\\\":\\\"\\\",\\\"visual_checks\\\":[\\\"\\\",\\\"\\\"],\\\"dialogue_or_narration\\\":\\\"\\\",\\\"decision_point\\\":{\\\"has_decision\\\":true,\\\"question\\\":\\\"\\\",\\\"choices\\\":[{\\\"choice_id\\\":\\\"a\\\",\\\"text\\\":\\\"\\\",\\\"is_correct\\\":true,\\\"consequence\\\":\\\"\\\",\\\"explanation\\\":\\\"\\\",\\\"reflection\\\":\\\"\\\"}]},\\\"continuity\\\":{\\\"from_previous\\\":\\\"\\\",\\\"sets_up_next\\\":\\\"\\\"}}]}\\n\\nScene brief: \" +\n        JSON.stringify(sceneBrief) + (_scene_retry_note ? '\\nPrior validation: ' + _scene_retry_note : '') }],\n    },\n  }};\n});\n"
@@ -1614,8 +1614,8 @@
         "options": {}
       },
       "position": [
-        420,
-        170
+        630,
+        260
       ]
     },
     {
@@ -1643,8 +1643,8 @@
         "options": {}
       },
       "position": [
-        1400,
-        170
+        1580,
+        260
       ]
     },
     {
@@ -1672,8 +1672,8 @@
         "options": {}
       },
       "position": [
-        420,
-        905
+        452,
+        1020
       ]
     },
     {
@@ -1701,8 +1701,8 @@
         "options": {}
       },
       "position": [
-        1400,
-        905
+        1432,
+        1020
       ]
     },
     {
@@ -1730,8 +1730,8 @@
         "options": {}
       },
       "position": [
-        2625,
-        1065
+        2706,
+        1220
       ]
     },
     {
@@ -1759,8 +1759,8 @@
         "options": {}
       },
       "position": [
-        175,
-        2375
+        312,
+        2540
       ]
     },
     {
@@ -1788,8 +1788,8 @@
         "options": {}
       },
       "position": [
-        3015,
-        1960
+        2864,
+        1780
       ]
     },
     {
@@ -1833,8 +1833,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -180,
-        20
+        250,
+        260
       ],
       "id": "f88857fc-1fcc-4262-b1bd-a001b7c25fd1",
       "name": "Manual story"
@@ -1845,8 +1845,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2810,
-        1650
+        2400,
+        1980
       ],
       "parameters": {
         "jsCode": "function identity(c, compact=false) {\n  const v=c.visual_traits||{};\n  const parts=c.species_kind==='human'\n    ? [[v.skin_tone && ('skin tone '+v.skin_tone),44],[v.face_features,46],[v.hair,42],[v.clothing,55]]\n    : [[v.body_shape,52],[v.primary_color,21],[v.secondary_color,20],[v.skin_tone,23],[v.accessories,27]];\n  const trimWords=(s,n)=>s.length<=n?s:s.slice(0,n+1).replace(/ +[^ ]*$/,'').slice(0,n);\n  const traits=parts.map(([s,n])=>trimWords(String(s||'').trim().replace(/\\s+/g,' '),compact?Math.min(36,n):n).replace(/[, .]+$/,''))\n    .filter(s=>s&&!/^(none|n\\/a|unspecified)$/i.test(s));\n  return [c.name,c.species_kind,...new Set(traits.length?traits:[String(c.visual_identity_summary||'').slice(0,60)])].join(', ');\n}\nconst sharp = require('sharp');\nconst scenes = new Map($('Validation2').first().json.data.scenes.map(s=>[s.scene_id,s]));\nconst cast = new Map($('Validation1').first().json.data.character_bible.map(c=>[c.character_id,c]));\nconst settings = $('Validation').first().json.data.location_designs || [];\nconst clean = v => String(v??'').replace(/\\s+/g,' ').trim().replace(/[.; ]+$/,'');\nconst results = [];\nfor (const [index,item] of $input.all().entries()) {\n  const j=item.json, scene=scenes.get(j.scene_id), audit=j._visualAudit;\n  const targets=audit.required_corrections;\n  const names=j.characters.map(id=>cast.get(id).name);\n  const identityIssue=targets.some(t=>t.source==='cast'||['identity','color','mixed','missing','extra','repeated'].includes(t.kind));\n  const backdropIssue=targets.some(t=>t.kind==='setting'&&/background|backdrop|environment/i.test(t.aspect||''));\n  const recompose=backdropIssue||j._regen_attempt>=2||identityIssue||j.characters.length===3;\n  const binary={};\n  const labels=[];\n  // Use the exact image inspected, even in filesystem mode. Never attach an older audit.\n  if (!recompose) {\n    const bytes=await this.helpers.getBinaryDataBuffer(index,'review_source');\n    const jpeg=await sharp(bytes).resize({width:512,height:512,fit:'inside',withoutEnlargement:true}).jpeg({quality:91}).toBuffer();\n    binary.input_image_0={data:jpeg.toString('base64'),mimeType:'image/jpeg',fileName:j.scene_id+'_edit.jpg'};\n  }\n  // Keep the original master for every actor, including the one needing repair.\n  for (const [i,id] of j.characters.entries()){\n    const n=Object.keys(binary).length;\n    const ref=item.binary['input_image_'+i];\n    if(!ref)throw Error('Missing reference for '+j.scene_id);\n    binary['input_image_'+n]=ref;\n    labels.push('Image '+n+' = '+names[i]);\n  }\n  const fixes=targets.map(t=>{\n    const who=clean(cast.get(t.character_id)?.name||t.subject), expected=clean(t.expected);\n    return who&&!expected.toLowerCase().includes(who.toLowerCase())?who+': '+expected:expected;\n  });\n  const background = settings.find(s=>clean(s.name).toLowerCase()===clean(scene.location).toLowerCase())?.look;\n  const place='Full-bleed painted '+[clean(scene.location),clean(background)].filter(Boolean).join(', ').slice(0,95)+' with ground and background depth';\n  const head=recompose?'New wordless scene. Match each original face, skin, hair, clothing and shape':'Edit image 0. Keep staging. Match cast references';\n  const join=xs=>[...new Set(xs.map(clean).filter(Boolean))].join('. ')+'.';\n  const style='No letters, captions or titles. Use pictograms';\n  let prompt=join([place,head,...fixes,...labels,style]);\n  if(prompt.length>875)prompt=join([recompose?'New wordless scene':'Edit image 0',...fixes]);\n  if(prompt.length>875 || targets.some(t=>!prompt.toLowerCase().includes(clean(t.expected).toLowerCase())))\n    throw Error('Missing required correction for '+j.scene_id);\n  const setting=settings.find(s=>clean(s.name).toLowerCase()===clean(scene.location).toLowerCase());\n  const traits=j.characters.map(id=>identity(cast.get(id)));\n  const describe = value => scene.location && setting?.look ? clean(value).split(scene.location).join(setting.look) : clean(value);\n  const essentials=[...labels,...fixes,style,...(scene.visual_checks||[])];\n  const fullCast=join([head,...essentials,...traits]).length<=875;\n  const anchors=fullCast?traits:j.characters.map(id=>identity(cast.get(id),true));\n  for(const clause of [place,j.prop_designs,style,...labels,...anchors,...(scene.visual_checks||[]),recompose?audit.reframe:null,\n      setting?.look||scene.location, scene.visual_description, ...(audit.preserve||[]),scene.story_action]){\n    const text=clean(clause);\n    if(!text||prompt.includes(text))continue;\n    const next=join([prompt,text]);\n    if(next.length<=875)prompt=next;\n  }\n  results.push({json:{...j,scene_prompt:prompt,scene_prompt_length:prompt.length,\n    reference_image_count:Object.keys(binary).length,_sourceAttempt:j._regen_attempt,\n    _strategy:recompose?'new_composition':'local_edit',\n    _visualAudit:{...audit,full_image_prompt:prompt,prompt_length:prompt.length}},binary});\n}\nreturn results;\n"
