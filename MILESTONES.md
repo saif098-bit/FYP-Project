@@ -2,7 +2,7 @@
 
 These branches build on the existing application at a8ef4d7. Each commit adds a reviewable checkpoint and reruns the earlier checks. This is a retrospective engineering review, not the original development chronology.
 
-Use the [Actions history](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml) to inspect individual commits. CI uses disposable data and no production credentials. It does not deploy or generate paid stories.
+Use the [Actions history](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml) to inspect individual commits. The verification job uses disposable data and no production credentials. It never generates paid stories. A successful push to main also triggers the separate Vercel release job described in Phase 17.
 
 ### 01 · Establish a repeatable source review
 
