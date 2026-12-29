@@ -22,7 +22,7 @@ These screenshots show the current interface with sample data.
 
 | Story studio | Learner progress |
 | --- | --- |
-| ![Story brief and topic suggestions](docs/screens/Story-studio-dragon.jpg) | ![Learner charts and activity results](docs/screens/Learner-progress-dragon.jpg) |
+| ![Story brief and topic suggestions](docs/screens/Story-studio-ready.jpg) | ![Learner charts and activity results](docs/screens/Learner-progress-dragon.jpg) |
 
 <details>
 <summary>View the administration dashboard</summary>
