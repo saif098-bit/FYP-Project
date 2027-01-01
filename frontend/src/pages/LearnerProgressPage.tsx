@@ -100,7 +100,12 @@ export default function LearnerProgressPage() {
     const controller = new AbortController()
     setError(false)
     request<Progress>('/learner-progress/details', { signal: controller.signal })
-      .then(value => { if (!controller.signal.aborted) setData(value) })
+      .then(value => {
+        if (!value || !Array.isArray(value.results) || !Array.isArray(value.checkpoints) || !Array.isArray(value.recent_stories)) {
+          throw new Error('Unexpected progress response')
+        }
+        if (!controller.signal.aborted) setData(value)
+      })
       .catch(() => { if (!controller.signal.aborted) setError(true) })
     return () => controller.abort()
   }, [reload])

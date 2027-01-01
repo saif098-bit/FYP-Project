@@ -21,7 +21,7 @@ async function test(browser, width) {
       return route.fulfill({json:{...user,id:account}})
     }
     if (path.endsWith('/auth/logout')) account = null
-    return route.fulfill({json:path.endsWith('/learner-progress') ? [] : {items:[],total:0}})
+    return route.fulfill({json:path.endsWith('/learner-progress/details') ? {results:[],checkpoints:[],recent_stories:[]} : {items:[],total:0}})
   })
   const page = await context.newPage()
   page.setDefaultTimeout(9000)
