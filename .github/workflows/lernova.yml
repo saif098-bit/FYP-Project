@@ -1,5 +1,5 @@
 name: Lernova cumulative checks
-run-name: "Phase 22 · Learner progress and assessment history"
+run-name: "Phase 23 · Gmail otp"
 on:
   push:
     branches: ['phase-*', 'main']
