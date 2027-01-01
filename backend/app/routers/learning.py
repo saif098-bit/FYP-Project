@@ -3,7 +3,7 @@ import uuid
 from datetime import timedelta
 from typing import Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
@@ -67,9 +67,40 @@ def record(story_id: str, body: Answer, user: User = Depends(get_current_user), 
 @router.get("/learner-progress")
 def progress(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     rows = db.execute(select(ActivityResult, Story).join(Story, Story.id == ActivityResult.story_id)
-                      .where(Story.user_id == user.id, Story.language == "en").order_by(ActivityResult.created_at.desc()))
+                      .where(Story.user_id == user.id, Story.language == "en")
+                      .order_by(ActivityResult.created_at.desc(), ActivityResult.attempt, ActivityResult.position))
     return [dict(learner=a.learner, story_id=s.id, title=s.title, objective=a.objective,
                  prompt=a.prompt, outcome=a.outcome, recorded_at=a.created_at) for a, s in rows]
+
+@router.get("/learner-progress/details")
+def progress_details(response: Response, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    response.headers["Cache-Control"] = "private, no-store"
+    owned = (Story.user_id == user.id, Story.language == "en")
+    evidence = db.execute(select(AssessmentEvidence, Story.title).join(
+        Story, Story.id == AssessmentEvidence.story_id
+    ).where(*owned, AssessmentEvidence.phase.in_(("pre", "delayed"))))
+    checkpoints = []
+    for item, title in evidence:
+        data = item.response
+        if not isinstance(data, dict):
+            continue
+        question = data.get("question")
+        if not isinstance(question, dict) or not isinstance(question.get("prompt"), str):
+            continue
+        if not all(isinstance(data.get(key), str) and data[key].strip()
+                   for key in ("learner", "recorded_at", "generation_id")):
+            continue
+        if not isinstance(data.get("correct"), bool):
+            continue
+        checkpoints.append(dict(learner=data["learner"], story_id=item.story_id, title=title,
+                                generation_id=data["generation_id"], index=item.position,
+                                phase=item.phase, prompt=question["prompt"],
+                                correct=data["correct"], recorded_at=data["recorded_at"]))
+    completed = db.scalars(select(Story).where(*owned, Story.status == "completed")
+                           .order_by(Story.updated_at.desc(), Story.id).limit(8))
+    return {"results": progress(user, db), "checkpoints": checkpoints,
+            "recent_stories": [dict(story_id=s.id, title=s.title) for s in completed]}
+
 
 class CheckpointAnswer(BaseModel):
     learner: str = Field(min_length=1, max_length=60)

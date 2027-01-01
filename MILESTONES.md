@@ -109,3 +109,9 @@ The browser check exercises temporary failures, switching tabs, reopening, accou
 The story list selects artwork and the total count in one database query. A delayed history request no longer blocks the dashboard. Short-lived signed links let the browser fetch private artwork directly. A failed preview falls back to the authenticated media route.
 
 Run `python -m unittest discover -s backend/tests -p test_cover_previews.py -v` with PYTHONPATH set to backend and the test environment from CI. The tests use in-memory SQLite and simulated signing. With the Phase 20 browser setup, run `node checks/phase21_browser.cjs` for the dashboard, My Stories, History, lesson introduction and video poster at 390 and 1440 pixels. These checks simulate delayed history and expired links. They do not measure production network speed.
+
+## Phase 22 · Learner progress
+
+Learner profiles include saved quiz responses and prediction or recall checkpoints. The recent-story overview also shows completed lessons awaiting their first learner activity. History displays the latest result for a repeated prompt within each learner and story. A prediction and memory check are paired only when they refer to the same question and generation and the memory check happened later. Historical nicknames still identify learners within the account.
+
+The browser suite covers responsive layout, checkpoint-only profiles, repeat answers, different quiz versions, empty data and retry. The API test verifies account isolation and excludes answer keys from the progress response.

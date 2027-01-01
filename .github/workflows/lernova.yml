@@ -1,5 +1,5 @@
 name: Lernova cumulative checks
-run-name: "Phase 21 · Private story covers"
+run-name: "Phase 22 · Learner progress and assessment history"
 on:
   push:
     branches: ['phase-*', 'main']
@@ -165,12 +165,14 @@ jobs:
           trap 'kill "$preview" 2>/dev/null || true' EXIT
           curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:4197/ -o /dev/null
           node checks/phase21_browser.cjs
+      - name: 22 · Learner progress data and account isolation
+        run: python -m unittest discover -s backend/tests -p test_progress_details.py -v
       - name: Publish ordered phase results
         run: |
           cat >> "$GITHUB_STEP_SUMMARY" <<'REPORT'
-          ## Lernova · Phases 01–21
+          ## Lernova · Phases 01–22
 
-          **21 of 21 checks passed** in this cumulative run. Select a phase to view its branch or the runs link to see its check history.
+          **22 of 22 checks passed** in this cumulative run. Select a phase to view its branch or the runs link to see its check history.
 
           | Phase | Check | Result | Run history |
           | :---: | --- | --- | --- |
@@ -195,6 +197,7 @@ jobs:
           | **19** | [phase-19-story-reliability](https://github.com/saif098-bit/FYP-Project/tree/phase-19-story-reliability) | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-19-story-reliability) |
           | **20** | [phase-20-session-and-canvas](https://github.com/saif098-bit/FYP-Project/tree/phase-20-session-and-canvas) | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-20-session-and-canvas) |
           | **21** | [phase-21-cover-performance](https://github.com/saif098-bit/FYP-Project/tree/phase-21-cover-performance) | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-21-cover-performance) |
+          | **22** | Learner profiles and evidence-based comparisons | ✅ Passed | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-22-learner-progress) |
 
           [Testing details](https://github.com/saif098-bit/FYP-Project/blob/main/MILESTONES.md) · [Project overview](https://github.com/saif098-bit/FYP-Project/tree/main)
 

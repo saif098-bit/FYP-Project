@@ -2,7 +2,7 @@
 
 [![Cumulative CI](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml/badge.svg?branch=main)](https://github.com/saif098-bit/FYP-Project/actions/workflows/lernova.yml)
 
-**[Open Lernova](https://lernova-cloud-library.vercel.app)** · [Sign in](https://lernova-cloud-library.vercel.app/login) · [Architecture](#architecture) · [Setup](#setup) · [Test results](#test-results) · [All 21 phases](#project-history)
+**[Open Lernova](https://lernova-cloud-library.vercel.app)** · [Sign in](https://lernova-cloud-library.vercel.app/login) · [Architecture](#architecture) · [Setup](#setup) · [Test results](#test-results) · [All 22 phases](#project-history)
 
 Lernova turns a lesson for children aged 5–11 into a narrated video, a downloadable comic and guided activities. A parent or teacher can start with a topic, choose a suggested plot or write a brief, then revisit the lesson with up to three learners.
 
@@ -18,7 +18,7 @@ Lernova turns a lesson for children aged 5–11 into a narrated video, a downloa
 2. **Generate a lesson.** The dashboard reports progress as the local engine plans the story, illustrates it, creates the comic and renders the narrated video. History shows completed and failed attempts.
 3. **Read, watch and discuss.** Open a story from My Stories, view the introductory picture, play the MP4 or download the comic PDF.
 4. **Try the activities.** One to three learners answer together. New lessons target two comprehension questions and three everyday scenarios. The browser inserts short names into the scenarios. Hints and feedback help learners reconsider a choice. Each participant gets a progress entry. Older lessons keep their saved questions.
-5. **Review progress.** Charts use each learner’s latest result per story and question. The seven-day view ends on the latest matching result. Learners can revisit activities that need practice.
+5. **Review progress.** Open a learner profile to see their charts and expand each story’s activity history. Prediction and recall are compared only for matching saved answers. Recent stories show when they are awaiting a learner’s first activity. Learners can revisit activities that need practice.
 
 <details>
 <summary>Administration dashboard</summary>
@@ -178,7 +178,7 @@ These routes use the Vercel origin. See the [router registration](backend/app/ma
 | Suggestions | `POST /api/story-ideas`, `POST /api/story-directions` |
 | Generation | `GET /api/stories/{story_id}/generation`, `POST /api/stories/{story_id}/generate` |
 | History and experience | `GET /api/history`, `GET /api/stories/{story_id}/experience`, `GET /api/stories/{story_id}/media/{kind}`, `GET /api/stories/{story_id}/comic.pdf` |
-| Learning records | `POST /api/stories/{story_id}/activity-results`, `POST /api/stories/{story_id}/assessment-checkpoints`, `GET /api/learner-progress` |
+| Learning records | `POST /api/stories/{story_id}/activity-results`, `POST /api/stories/{story_id}/assessment-checkpoints`, `GET /api/learner-progress`, `GET /api/learner-progress/details` |
 | Admin portal | `/api/admin/overview`, `/api/admin/notifications`, `/api/admin/users`, `/api/admin/users/{user_id}`, `/api/admin/users/{user_id}/password`, `/api/admin/users/{user_id}/status`, `/api/admin/stories`, `/api/admin/stories/{story_id}`, `/api/admin/stories/{story_id}/media/{kind}`, `/api/admin/generations`, `/api/admin/generations/{job_id}`, `/api/admin/analytics`, `/api/admin/system`, and `/api/admin/logs` |
 | Admin storage | `GET /api/admin/storage`, `GET /api/admin/storage/usage`, `POST /api/admin/storage/{sid}/archive` (local mode only), `DELETE /api/admin/storage/{sid}` |
 
@@ -287,7 +287,7 @@ Pop-Location
 
 ## Project history
 
-The 21 branches are cumulative verification milestones. [Detailed test scope](MILESTONES.md) · [Latest main runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Amain)
+The 22 branches are cumulative verification milestones. [Detailed test scope](MILESTONES.md) · [Latest main runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Amain)
 
 
 | Branch | Added coverage | GitHub Actions |
@@ -313,6 +313,7 @@ The 21 branches are cumulative verification milestones. [Detailed test scope](MI
 | [phase-19-story-reliability](https://github.com/saif098-bit/FYP-Project/tree/phase-19-story-reliability) | Visual continuity, image recovery and quiz quality | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-19-story-reliability) |
 | [phase-20-session-and-canvas](https://github.com/saif098-bit/FYP-Project/tree/phase-20-session-and-canvas) | Learner session recovery, last page and canvas layout | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-20-session-and-canvas) |
 | [phase-21-cover-performance](https://github.com/saif098-bit/FYP-Project/tree/phase-21-cover-performance) | Private story previews, faster dashboard and cover fallback | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-21-cover-performance) |
+| [phase-22-learner-progress](https://github.com/saif098-bit/FYP-Project/tree/phase-22-learner-progress) | Learner profiles, story history and paired prediction and recall checks | [Runs](https://github.com/saif098-bit/FYP-Project/actions?query=branch%3Aphase-22-learner-progress) |
 
 ## Storage and recovery
 
