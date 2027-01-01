@@ -38,6 +38,10 @@ class EmailDeliveryError(Exception):
     pass
 
 
+class EmailConfigurationError(EmailDeliveryError):
+    """The sender needs operator attention before delivery can resume."""
+
+
 def _add_html_with_logo(msg: EmailMessage, content: str) -> None:
     try:
         logo = _EMAIL_LOGO_PATH.read_bytes()

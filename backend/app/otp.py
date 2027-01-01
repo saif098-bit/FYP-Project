@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .config import settings
-from .emailer import EmailDeliveryError, send_otp_email
+from .emailer import EmailConfigurationError, EmailDeliveryError, send_otp_email
 from .models import OtpCode, utcnow
 from .security import generate_otp, hash_otp
 
@@ -50,6 +50,10 @@ def issue_otp(db: Session, email: str, name: str, purpose: str, *, context: str 
 
     try:
         send_otp_email(email, name, code, purpose)
+    except EmailConfigurationError:
+        db.rollback()
+        raise OtpError(503, "email_unavailable",
+                       "Lernova can't send a code right now. Please contact support.")
     except EmailDeliveryError:
         db.rollback()
         raise OtpError(503, "email_failed", "We couldn't send the email. Please try again in a moment.")
