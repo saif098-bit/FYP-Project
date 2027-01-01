@@ -42,7 +42,7 @@ jobs:
         working-directory: backend
         run: |
           python ../checks/auth_check.py
-          python -m unittest tests.test_admin_account_email tests.test_mail_transport -v
+          python -m unittest tests.test_admin_account_email tests.test_mail_transport tests.test_gmail_mail -v
       - name: 04 · FastAPI routes and dispatch policy
         working-directory: backend
         run: |
