@@ -4,6 +4,8 @@
 
 **[Open Lernova](https://lernova-cloud-library.vercel.app)** · [Sign in](https://lernova-cloud-library.vercel.app/login) · [Architecture](#architecture) · [Setup](#setup) · [Test results](#test-results) · [All 22 phases](#project-history)
 
+Lernova Ai is our Final Year Project developed collaboratively by Azam Farooq Khan and Saifullah as part of our undergraduate degree. This project represents our Joint effort to design and develop on Ai-powered learning platform for children.
+
 Lernova turns a lesson for children aged 5–11 into a narrated video, a downloadable comic and guided activities. A parent or teacher can start with a topic, choose a suggested plot or write a brief, then revisit the lesson with up to three learners.
 
 ![Lernova home page with the Dragon L logo and illustrated sample lesson](docs/screens/Lernova-dragon.jpg)
